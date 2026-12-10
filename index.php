@@ -1,230 +1,189 @@
-
 <?php
 require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/includes/site.php';
 
-$pageTitle = 'Accueil';
+$pageTitle       = 'PC de grandes marques reconditionnés d\'usine';
+$metaDescription = 'PCUPGRADE PRO, filiale de PCUPGRADE Mada : PC de grandes marques (DELL, HP, LENOVO) reconditionnés d\'usine à prix compétitif, à Antananarivo. Demandez un devis sur WhatsApp.';
+$activeNav       = 'home';
 
-$categories = db()->query("
-    SELECT id, nom
-    FROM categories
-    ORDER BY nom
-")->fetchAll();
+$categories = db()->query(
+    'SELECT c.id, c.nom, COUNT(p.id) AS total
+     FROM categories c
+     LEFT JOIN produits p ON p.categorie_id = c.id AND p.visible = 1
+     GROUP BY c.id, c.nom
+     ORDER BY c.nom'
+)->fetchAll();
+$totalProduits = (int)db()->query('SELECT COUNT(*) FROM produits WHERE visible = 1')->fetchColumn();
 
-$products = db()->query("
-    SELECT p.*, c.nom AS categorie
-    FROM produits p
-    LEFT JOIN categories c ON c.id = p.categorie_id
-    WHERE p.visible = 1
-    ORDER BY p.created_at DESC
-    LIMIT 6
-")->fetchAll();
+$carouselProducts = db()->query(
+    'SELECT p.*, c.nom AS categorie FROM produits p
+     LEFT JOIN categories c ON c.id = p.categorie_id
+     WHERE p.visible = 1 ORDER BY p.created_at DESC LIMIT 10'
+)->fetchAll();
 
 require __DIR__ . '/includes/header.php';
 ?>
 
-<!-- =====================================
-     SECTION HERO / ACCUEIL
-===================================== -->
-
-<section class="hero">
-  <div class="container py-5">
+<!-- ===== Hero ===== -->
+<section class="pc-hero">
+  <div class="pc-hero-shapes" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="container position-relative">
     <div class="row align-items-center g-5">
-
       <div class="col-lg-7">
-
-        <span class="eyebrow">
-          ÉQUIPEMENT PROFESSIONNEL
-        </span>
-
-        <h1 class="display-4 fw-bold mt-3">
-          Équipez votre espace de travail avec
-          <span class="brand-red">PCUPGRADE PRO.</span>
-        </h1>
-
-        <p class="lead text-secondary mt-3">
-          Matériels informatiques professionnels et mobilier de bureau adaptés à vos besoins.
-        </p>
-
-        <div class="d-flex flex-wrap gap-3 mt-4">
-
-          <a class="btn btn-red btn-lg" href="produits.php">
-            Découvrir nos produits
-          </a>
-
-          <a class="btn btn-outline-dark btn-lg"
-             href="<?= e(whatsapp_link()) ?>"
-             target="_blank"
-             rel="noopener">
-            Nous contacter
-          </a>
-
+        <span class="pc-pill" data-aos="fade-up"><i class="bi bi-patch-check-fill"></i> Reconditionnés d'usine</span>
+        <h1 class="pc-hero-title" data-aos="fade-up" data-aos-delay="80">Des PC de grandes marques à prix <span>compétitif.</span></h1>
+        <p class="pc-hero-lead" data-aos="fade-up" data-aos-delay="160">DELL, HP et LENOVO reconditionnés d'usine, ainsi que du matériel informatique et du mobilier de bureau. Choisissez dans le catalogue, puis demandez votre devis sur WhatsApp.</p>
+        <div class="d-flex flex-wrap gap-3 mb-5" data-aos="fade-up" data-aos-delay="240">
+          <a class="btn btn-pc-light btn-lg" href="produits.php"><i class="bi bi-grid me-2"></i>Voir le catalogue</a>
+          <a class="btn btn-pc-wa btn-lg" href="<?= e(wa_link()) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Devis sur WhatsApp</a>
         </div>
-
-      </div>
-
-      <div class="col-lg-5">
-
-        <div class="hero-visual">
-
-          <div class="hero-label">
-            PCUPGRADE PRO
-          </div>
-
-          <div class="hero-device">
-            PRO<span>.</span>
-          </div>
-
-          <p class="mb-0 text-white-50">
-            La technologie au service de votre activité.
-          </p>
-
+        <div class="pc-stats" data-aos="fade-up" data-aos-delay="320">
+          <div><strong data-count="<?= $totalProduits ?>"><?= $totalProduits ?></strong><span>produits au catalogue</span></div>
+          <div><strong data-count="<?= count($categories) ?>"><?= count($categories) ?></strong><span>catégories</span></div>
+          <div><strong><i class="bi bi-whatsapp"></i></strong><span>réponse sur WhatsApp</span></div>
         </div>
-
       </div>
+      <div class="col-lg-5" data-aos="zoom-in" data-aos-delay="200">
+        <div class="pc-hero-visual">
+          <img src="assets/img/logo.jpg" width="640" height="640" alt="Logo PCUPGRADE PRO">
+          <span class="pc-chip c1"><i class="bi bi-pc-display"></i> Ordinateurs</span>
+          <span class="pc-chip c2"><i class="bi bi-laptop"></i> Portables</span>
+          <span class="pc-chip c3"><i class="bi bi-layout-sidebar-inset"></i> Mobilier</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="pc-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 80 480 0 720 25S1200 75 1440 30V70H0Z"/></svg>
+</section>
 
+<!-- ===== Atouts ===== -->
+<section class="pc-section pt-4">
+  <div class="container">
+    <div class="row g-4">
+      <?php
+      $atouts = [
+        ['bi-patch-check',  'Reconditionnés d\'usine', 'Des produits de grandes marques remis à neuf en usine, à prix compétitif.'],
+        ['bi-building',    'Mobilier de bureau',    'Tables et mobilier professionnels pour aménager vos espaces.'],
+        ['bi-chat-dots',   'Devis sur WhatsApp',    'Un message suffit : le produit est déjà rempli dans la conversation.'],
+        ['bi-headset',     'Conseils personnalisés','Une équipe qui vous oriente vers l\'équipement adapté à votre besoin.'],
+      ];
+      foreach ($atouts as $i => [$icon, $titre, $texte]): ?>
+        <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="<?= $i * 80 ?>">
+          <div class="pc-feature">
+            <span class="pc-ico"><i class="bi <?= e($icon) ?>"></i></span>
+            <h3><?= e($titre) ?></h3>
+            <p><?= e($texte) ?></p>
+          </div>
+        </div>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-
-<!-- =====================================
-     SECTION CATEGORIES
-===================================== -->
-
-<section class="container py-5">
-
-  <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
-
-    <div>
-      <span class="eyebrow">
-        NOTRE CATALOGUE
-      </span>
-
-      <h2 class="section-title mt-2">
-        Nos catégories
-      </h2>
+<!-- ===== À propos ===== -->
+<section class="pc-section pt-0">
+  <div class="container">
+    <div class="pc-about" data-aos="fade-up">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+          <span class="pc-eyebrow">Qui sommes-nous</span>
+          <h2 class="pc-title mb-3">Une filiale de PCUPGRADE Mada</h2>
+          <p class="mb-0">PCUPGRADE PRO est une filiale de PCUPGRADE Mada. Elle se spécialise dans la vente de PC de grandes marques tels que DELL, HP et LENOVO. Dans le but d'offrir une large gamme de produits à prix compétitif, nous proposons des produits reconditionnés d'usine.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="pc-brands" aria-label="Marques proposées">
+            <span>DELL</span><span>HP</span><span>LENOVO</span>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <a class="text-danger fw-semibold text-decoration-none"
-       href="produits.php">
-      Voir tous les produits →
-    </a>
-
   </div>
-
-  <div class="row g-3">
-
-    <?php foreach ($categories as $category): ?>
-
-      <div class="col-6 col-lg-3">
-
-        <a class="category-tile"
-           href="produits.php?categorie=<?= (int)$category['id'] ?>">
-
-          <?= e($category['nom']) ?>
-
-          <span>
-            Explorer →
-          </span>
-
-        </a>
-
-      </div>
-
-    <?php endforeach; ?>
-
-
-    <?php if (!$categories): ?>
-
-      <div class="col-12">
-        <p class="text-secondary">
-          Les catégories seront bientôt disponibles.
-        </p>
-      </div>
-
-    <?php endif; ?>
-
-  </div>
-
 </section>
 
+<!-- ===== Catégories ===== -->
+<section class="pc-section pc-section-alt">
+  <div class="container">
+    <div class="pc-head" data-aos="fade-up">
+      <div>
+        <span class="pc-eyebrow">Notre catalogue</span>
+        <h2 class="pc-title">Nos catégories</h2>
+      </div>
+      <a class="pc-link" href="produits.php">Tous les produits <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      <?php foreach ($categories as $i => $category): ?>
+        <div class="col-6 col-lg-3" data-aos="fade-up" data-aos-delay="<?= ($i % 4) * 70 ?>">
+          <a class="pc-cat" href="produits.php?categorie=<?= (int)$category['id'] ?>">
+            <span class="pc-ico"><i class="bi <?= e(cat_icon($category['nom'])) ?>"></i></span>
+            <strong><?= e($category['nom']) ?></strong>
+            <small><?= (int)$category['total'] ?> produit<?= (int)$category['total'] > 1 ? 's' : '' ?></small>
+            <i class="bi bi-arrow-up-right pc-cat-go"></i>
+          </a>
+        </div>
+      <?php endforeach; ?>
+      <?php if (!$categories): ?>
+        <div class="col-12"><div class="pc-empty">Les catégories seront bientôt disponibles.</div></div>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
 
-<!-- =====================================
-     SECTION PRODUITS / CARROUSEL
-===================================== -->
-
-<?php if (!empty($products)): ?>
-
-  <?php
-  $carouselProducts = $products;
-  require __DIR__ . '/includes/product-carousel.php';
-  ?>
-
+<!-- ===== Produits récents ===== -->
+<?php if ($carouselProducts): ?>
+  <?php $carouselTitle = 'Produits récents'; $carouselEyebrow = 'Nouveautés'; require __DIR__ . '/includes/product-carousel.php'; ?>
 <?php else: ?>
-
-  <section class="container py-4">
-
-    <div class="mb-4">
-
-      <span class="eyebrow">
-        SÉLECTION
-      </span>
-
-      <h2 class="section-title mt-2">
-        Produits récents
-      </h2>
-
+  <section class="pc-section">
+    <div class="container">
+      <span class="pc-eyebrow">Nouveautés</span>
+      <h2 class="pc-title mb-4">Produits récents</h2>
+      <div class="pc-empty">Le catalogue sera bientôt mis à jour.</div>
     </div>
-
-    <div class="empty-state">
-      Le catalogue sera bientôt mis à jour.
-    </div>
-
   </section>
-
 <?php endif; ?>
 
-
-<!-- =====================================
-     SECTION CONTACT / WHATSAPP
-===================================== -->
-
-<section class="container py-5">
-
-  <div class="contact-band">
-
-    <div>
-
-      <span class="eyebrow text-white-50">
-        UN BESOIN PARTICULIER ?
-      </span>
-
-      <h2 class="fw-bold mt-2 mb-2">
-        Parlons de votre projet.
-      </h2>
-
-      <p class="mb-0 text-white-50">
-        Notre équipe peut vous orienter vers l'équipement adapté.
-      </p>
-
+<!-- ===== Comment commander ===== -->
+<section class="pc-section pc-section-alt">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <span class="pc-eyebrow">Simple et rapide</span>
+      <h2 class="pc-title">Comment demander un devis</h2>
     </div>
-
-    <a class="btn btn-light btn-lg fw-semibold"
-       href="<?= e(whatsapp_link()) ?>"
-       target="_blank"
-       rel="noopener">
-
-      Contacter sur WhatsApp
-
-    </a>
-
+    <div class="row g-4">
+      <?php
+      $etapes = [
+        ['1', 'bi-search',     'Choisissez',  'Parcourez le catalogue et ouvrez la fiche du produit qui vous intéresse.'],
+        ['2', 'bi-whatsapp',   'Écrivez-nous','Le bouton WhatsApp ouvre la conversation avec le nom du produit déjà indiqué.'],
+        ['3', 'bi-receipt',    'Recevez votre devis','Notre équipe confirme le prix et la disponibilité, puis vous guide.'],
+      ];
+      foreach ($etapes as $i => [$n, $icon, $titre, $texte]): ?>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="<?= $i * 100 ?>">
+          <div class="pc-step">
+            <span class="pc-step-n"><?= e($n) ?></span>
+            <i class="bi <?= e($icon) ?>"></i>
+            <h3><?= e($titre) ?></h3>
+            <p><?= e($texte) ?></p>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
   </div>
-
 </section>
 
-
-<!-- =====================================
-     FOOTER
-===================================== -->
+<!-- ===== Appel à l'action ===== -->
+<section class="pc-section">
+  <div class="container">
+    <div class="pc-cta" data-aos="zoom-in-up">
+      <div>
+        <span class="pc-eyebrow text-white-50">Un besoin particulier ?</span>
+        <h2>Parlons de votre projet.</h2>
+        <p>Dites-nous ce que vous cherchez : nous vous orientons vers l'équipement adapté.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-3">
+        <a class="btn btn-pc-light btn-lg" href="<?= e(wa_link()) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>WhatsApp</a>
+        <a class="btn btn-outline-light btn-lg" href="contact.php"><i class="bi bi-envelope me-2"></i>Nous écrire</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

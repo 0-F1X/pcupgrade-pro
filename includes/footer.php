@@ -1,24 +1,45 @@
 </main>
-<footer class="footer mt-5">
+
+<footer class="pc-footer">
   <div class="container py-5">
-    <div class="row g-4">
-      <div class="col-md-6">
-        <div class="h5 fw-bold"><span class="brand-red">PC</span>UPGRADE PRO</div>
-        <p class="text-white-50 mb-0">Matériels informatiques professionnels & mobilier de bureau professionnel.</p>
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <a class="pc-brand mb-3" href="index.php"><img src="assets/img/logo-sm.jpg" width="52" height="52" alt=""><span class="wm"><b>PC</b> UPGRADE<i></i><em>pro</em></span></a>
+        <p class="mb-4">Filiale de PCUPGRADE Mada, spécialisée dans les PC de grandes marques (DELL, HP, LENOVO) reconditionnés d'usine, à prix compétitif.</p>
+        <a class="btn btn-pc-wa" href="<?= e(wa_link()) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Discuter sur WhatsApp</a>
       </div>
-      <div class="col-md-3">
-        <div class="fw-semibold mb-2">Navigation</div>
-        <a href="index.php">Accueil</a><a href="produits.php">Produits</a><a href="contact.php">Contact</a>
+      <div class="col-6 col-lg-3">
+        <h2 class="h6">Navigation</h2>
+        <ul class="list-unstyled m-0">
+          <li><a href="index.php">Accueil</a></li>
+          <li><a href="produits.php">Nos produits</a></li>
+          <li><a href="contact.php">Contact</a></li>
+        </ul>
       </div>
-      <div class="col-md-3">
-        <div class="fw-semibold mb-2">Contact</div>
-        <a href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener">Discuter sur WhatsApp</a>
+      <div class="col-6 col-lg-4">
+        <h2 class="h6">Nous joindre</h2>
+        <ul class="list-unstyled m-0">
+          <li><a href="tel:+<?= e(SITE_WA) ?>"><i class="bi bi-telephone"></i><?= e(SITE_PHONE_LABEL) ?></a></li>
+          <li><a href="mailto:<?= e(SITE_MAIL) ?>"><i class="bi bi-envelope"></i><?= e(SITE_MAIL) ?></a></li>
+          <?php if (site_address() !== ''): ?><li><a href="<?= e(map_link()) ?>" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i><?= e(site_address()) ?></a></li><?php endif; ?>
+          <?php if (site_hours() !== ''): ?><li class="addr"><i class="bi bi-clock"></i><?= e(site_hours()) ?></li><?php endif; ?>
+        </ul>
       </div>
     </div>
-    <hr class="border-secondary my-4">
-    <small class="text-white-50">© <?= date('Y') ?> PCUPGRADE PRO. Tous droits réservés.</small>
+    <hr>
+    <div class="d-flex flex-wrap justify-content-between gap-2 small">
+      <span>© <?= date('Y') ?> <?= e(SITE_NAME) ?>. Tous droits réservés.</span>
+      <span>Madagascar</span>
+    </div>
   </div>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<a class="pc-wa-float" href="<?= e(wa_link()) ?>" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp"><i class="bi bi-whatsapp"></i></a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js" defer></script>
+<script src="<?= e(asset_v('assets/js/site.js')) ?>" defer></script>
 </body>
 </html>

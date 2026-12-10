@@ -1,4 +1,8 @@
+/config/config.php
 .env
-config.php
 /vendor/
 *.log
+/uploads/produits/*
+!/uploads/produits/.gitkeep
+.DS_Store
+Thumbs.db

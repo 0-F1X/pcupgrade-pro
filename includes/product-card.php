@@ -1,12 +1,19 @@
-<div class="product-card h-100">
-  <a href="produit.php?id=<?= (int)$product['id'] ?>" class="product-image">
-    <?php if (!empty($product['image'])): ?><img src="uploads/produits/<?= e($product['image']) ?>" alt="<?= e($product['nom']) ?>">
-    <?php else: ?><div class="image-placeholder">PCUPGRADE PRO</div><?php endif; ?>
+<?php /* Carte produit : attend la variable $product */ ?>
+<article class="pc-card h-100">
+  <a href="produit.php?id=<?= (int)$product['id'] ?>" class="pc-card-img" tabindex="-1" aria-hidden="true">
+    <?php if (!empty($product['image'])): ?>
+      <img src="<?= e(img_url($product['image'])) ?>" alt="" loading="lazy">
+    <?php else: ?>
+      <span class="pc-ph"><i class="bi bi-box-seam"></i></span>
+    <?php endif; ?>
+    <span class="pc-badge"><?= e($product['categorie'] ?? 'Produit') ?></span>
   </a>
-  <div class="p-3">
-    <div class="small text-secondary"><?= e($product['categorie'] ?? 'Produit') ?></div>
-    <h3 class="h6 fw-semibold mt-1"><a class="text-dark text-decoration-none" href="produit.php?id=<?= (int)$product['id'] ?>"><?= e($product['nom']) ?></a></h3>
-    <div class="price mb-3"><?= $product['prix'] !== null ? number_format((float)$product['prix'], 0, ',', ' ') . ' Ar' : 'Nous contacter' ?></div>
-    <a class="btn btn-outline-danger w-100" href="<?= e(whatsapp_link($product['nom'])) ?>" target="_blank" rel="noopener">Demander sur WhatsApp</a>
+  <div class="pc-card-body">
+    <h3 class="pc-card-title"><a href="produit.php?id=<?= (int)$product['id'] ?>"><?= e($product['nom']) ?></a></h3>
+    <div class="pc-price<?= ($product['prix'] === null || $product['prix'] === '') ? ' on-request' : '' ?>"><?= e(price_label($product['prix'])) ?></div>
+    <div class="pc-card-actions">
+      <a class="btn btn-pc-wa btn-sm flex-grow-1" href="<?= e(wa_link($product['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>Devis</a>
+      <a class="btn btn-pc-ghost btn-sm" href="produit.php?id=<?= (int)$product['id'] ?>" aria-label="Voir <?= e($product['nom']) ?>"><i class="bi bi-arrow-right"></i></a>
+    </div>
   </div>
-</div>
+</article>

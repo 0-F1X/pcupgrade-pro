@@ -1,20 +1,130 @@
 <?php
 require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/includes/site.php';
+
+$activeNav = 'products';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-$stmt = db()->prepare("SELECT p.*, c.nom AS categorie FROM produits p LEFT JOIN categories c ON c.id=p.categorie_id WHERE p.id=? AND p.visible=1");
-$stmt->execute([$id ?: 0]); $product = $stmt->fetch();
-if (!$product) { http_response_code(404); $pageTitle='Produit introuvable'; require __DIR__.'/includes/header.php'; echo '<div class="container py-5"><h1>Produit introuvable</h1><a href="produits.php">Retour au catalogue</a></div>'; require __DIR__.'/includes/footer.php'; exit; }
-$pageTitle = $product['nom']; require __DIR__ . '/includes/header.php';
+
+$stmt = db()->prepare(
+    'SELECT p.*, c.nom AS categorie FROM produits p
+     LEFT JOIN categories c ON c.id = p.categorie_id
+     WHERE p.id = ? AND p.visible = 1'
+);
+$stmt->execute([$id ?: 0]);
+$product = $stmt->fetch();
+
+if (!$product) {
+    http_response_code(404);
+    $pageTitle = 'Produit introuvable';
+    require __DIR__ . '/includes/header.php';
+    echo '<section class="pc-section"><div class="container"><div class="pc-empty"><i class="bi bi-emoji-frown"></i><h1 class="h3">Produit introuvable</h1><p>Ce produit n\'existe pas ou n\'est plus disponible.</p><a class="btn btn-pc-red" href="produits.php">Retour au catalogue</a></div></div></section>';
+    require __DIR__ . '/includes/footer.php';
+    exit;
+}
+
+$related = [];
+if ($product['categorie_id']) {
+    $rel = db()->prepare(
+        'SELECT p.*, c.nom AS categorie FROM produits p
+         LEFT JOIN categories c ON c.id = p.categorie_id
+         WHERE p.visible = 1 AND p.categorie_id = ? AND p.id <> ?
+         ORDER BY p.created_at DESC LIMIT 8'
+    );
+    $rel->execute([$product['categorie_id'], $product['id']]);
+    $related = $rel->fetchAll();
+}
+
+$current         = $product;
+$pageTitle       = $product['nom'];
+$metaDescription = excerpt((string)$product['description']) ?: 'Découvrez ' . $product['nom'] . ' chez ' . SITE_NAME . '.';
+$ogImage         = $product['image'] ? img_url($product['image']) : 'assets/img/logo.jpg';
+$hasPrice        = $product['prix'] !== null && $product['prix'] !== '';
+
+// Données structurées pour les moteurs de recherche
+$jsonLd = [
+    '@context'    => 'https://schema.org',
+    '@type'       => 'Product',
+    'name'        => $product['nom'],
+    'description' => $metaDescription,
+    'sku'         => product_ref((int)$product['id']),
+    'category'    => $product['categorie'] ?? null,
+];
+if ($hasPrice) {
+    $jsonLd['offers'] = ['@type' => 'Offer', 'priceCurrency' => 'MGA', 'price' => (string)(int)$product['prix'], 'availability' => 'https://schema.org/InStock'];
+}
+$headExtra = '<script type="application/ld+json">' . json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+
+require __DIR__ . '/includes/header.php';
 ?>
-<section class="container py-5">
- <div class="row g-5 align-items-start">
-  <div class="col-lg-6"><div class="detail-image"><?php if ($product['image']): ?><img src="uploads/produits/<?= e($product['image']) ?>" alt="<?= e($product['nom']) ?>"><?php else: ?><div class="image-placeholder">PCUPGRADE PRO</div><?php endif; ?></div></div>
-  <div class="col-lg-6"><div class="small text-danger fw-semibold"><?= e($product['categorie'] ?? 'Produit') ?></div><h1 class="fw-bold mt-2"><?= e($product['nom']) ?></h1>
-   <div class="detail-price my-3"><?= $product['prix'] !== null ? number_format((float)$product['prix'], 0, ',', ' ') . ' Ar' : 'Nous contacter pour le prix' ?></div>
-   <p class="text-secondary"><?= nl2br(e($product['description'])) ?></p>
-   <a class="btn btn-red btn-lg mt-3" href="<?= e(whatsapp_link($product['nom'])) ?>" target="_blank" rel="noopener">Demander sur WhatsApp</a>
-   <p class="small text-secondary mt-3">Le prix et la disponibilité sont à confirmer auprès de notre équipe.</p>
+
+<section class="pc-page-head slim">
+  <div class="container">
+    <nav aria-label="Fil d'Ariane">
+      <ol class="pc-crumb">
+        <li><a href="index.php">Accueil</a></li>
+        <li><a href="produits.php">Nos produits</a></li>
+        <?php if ($product['categorie_id']): ?><li><a href="produits.php?categorie=<?= (int)$product['categorie_id'] ?>"><?= e($product['categorie']) ?></a></li><?php endif; ?>
+        <li aria-current="page"><?= e($product['nom']) ?></li>
+      </ol>
+    </nav>
   </div>
- </div>
 </section>
+
+<section class="pc-section pt-4">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="pc-gallery">
+          <?php if ($product['image']): ?>
+            <a href="<?= e(img_url($product['image'])) ?>" class="glightbox" data-gallery="produit" data-title="<?= e($product['nom']) ?>" aria-label="Agrandir la photo">
+              <img src="<?= e(img_url($product['image'])) ?>" alt="<?= e($product['nom']) ?>">
+              <span class="pc-zoom"><i class="bi bi-arrows-fullscreen"></i></span>
+            </a>
+          <?php else: ?>
+            <span class="pc-ph big"><i class="bi bi-box-seam"></i></span>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="pc-badge static"><?= e($product['categorie'] ?? 'Produit') ?></span>
+          <span class="pc-ref">Réf. <?= e(product_ref((int)$product['id'])) ?></span>
+        </div>
+        <h1 class="pc-product-title"><?= e($product['nom']) ?></h1>
+        <div class="pc-detail-price<?= $hasPrice ? '' : ' on-request' ?>"><?= e(price_label($product['prix'], 'Prix sur demande')) ?></div>
+
+        <?php if (trim((string)$product['description']) !== ''): ?>
+          <p class="pc-desc"><?= nl2br(e($product['description'])) ?></p>
+        <?php endif; ?>
+
+        <div class="d-grid gap-2 d-sm-flex mt-4">
+          <a class="btn btn-pc-wa btn-lg flex-sm-grow-1" href="<?= e(wa_link($product['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Demander un devis</a>
+          <a class="btn btn-pc-ghost btn-lg" href="tel:+<?= e(SITE_WA) ?>"><i class="bi bi-telephone me-2"></i>Appeler</a>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-3 small">
+          <a class="pc-link" href="mailto:<?= e(SITE_MAIL) ?>?subject=<?= rawurlencode('Demande de devis : ' . $product['nom']) ?>"><i class="bi bi-envelope"></i> Écrire par e-mail</a>
+          <button type="button" class="pc-link btn-reset" data-share data-title="<?= e($product['nom']) ?>"><i class="bi bi-share"></i> <span>Partager</span></button>
+        </div>
+
+        <ul class="pc-assure">
+          <li><i class="bi bi-check-circle-fill"></i> Prix et disponibilité confirmés par notre équipe</li>
+          <li><i class="bi bi-check-circle-fill"></i> Réponse rapide sur WhatsApp</li>
+          <li><i class="bi bi-check-circle-fill"></i> Conseils pour choisir l'équipement adapté</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<?php if ($related): ?>
+  <?php $carouselProducts = $related; $carouselTitle = 'Dans la même catégorie'; $carouselEyebrow = 'Vous aimerez aussi'; require __DIR__ . '/includes/product-carousel.php'; ?>
+<?php endif; ?>
+
+<!-- Barre d'action fixe sur téléphone -->
+<div class="pc-sticky-cta d-lg-none">
+  <div class="pc-sticky-info"><strong><?= e(price_label($current['prix'], 'Prix sur demande')) ?></strong><small><?= e(excerpt($current['nom'], 28)) ?></small></div>
+  <a class="btn btn-pc-wa" href="<?= e(wa_link($current['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Devis</a>
+</div>
+
 <?php require __DIR__ . '/includes/footer.php'; ?>

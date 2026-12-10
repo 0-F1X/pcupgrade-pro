@@ -1,0 +1,5 @@
+# Les photos sont publiques, mais aucun script ne doit jamais s'exécuter ici.
+Options -Indexes
+<FilesMatch "\.(php|phtml|php[0-9]|phar)$">
+  Require all denied
+</FilesMatch>

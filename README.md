@@ -1,28 +1,36 @@
 # PCUPGRADE PRO — site vitrine PHP / MySQL
 
-## Contenu
-- Espace visiteur : accueil, catalogue filtrable par catégorie, fiche produit, contact.
-- Prix affichés en Ariary (prix vide = « Nous contacter »).
-- Bouton WhatsApp avec message prérempli sur chaque produit.
-- Espace admin simple : connexion, ajout, modification, suppression et visibilité des produits.
-- Design clair avec accents rouge/noir.
+Site catalogue pour matériel informatique et mobilier de bureau, avec espace d'administration.
 
-## Installation locale
-1. Copier le dossier `pcupgrade-pro` dans le répertoire web de XAMPP/WAMP ou sur l'hébergement.
-2. Créer la base en important `database.sql` dans phpMyAdmin.
-3. Modifier `config/config.php` : hôte, nom de base, utilisateur, mot de passe et numéro WhatsApp.
-4. Créer le hash du mot de passe admin dans un terminal :
-   `php -r "echo password_hash('VOTRE_MOT_DE_PASSE', PASSWORD_DEFAULT), PHP_EOL;"`
-5. Dans phpMyAdmin, exécuter :
-   `INSERT INTO admins(nom,email,password) VALUES ('Administrateur','votre-email','COLLER_LE_HASH_ICI');`
-6. Ouvrir `/pcupgrade-pro/` pour le site et `/pcupgrade-pro/admin/` pour l'administration.
+## Fonctionnalités
+- **Visiteurs** : accueil, catalogue avec filtre par catégorie, recherche et pagination, fiche produit (produits similaires), contact.
+- Prix en Ariary (prix vide = « Nous contacter »), bouton WhatsApp avec message prérempli.
+- **Administration** (`/admin/`) : produits (ajout, modification, suppression, photo, visibilité), catégories, changement de mot de passe.
 
-## Avant la mise en ligne
-- Remplacer le numéro WhatsApp dans `config/config.php` par le numéro officiel au format international, sans `+`.
-- Ajouter le vrai logo, les photos et les coordonnées exactes.
-- Utiliser HTTPS et un mot de passe administrateur robuste.
-- Vérifier les droits d'écriture du dossier `uploads/produits/`.
-- Supprimer tout fichier de test et effectuer une sauvegarde de la base.
+## Sécurité intégrée
+Requêtes préparées, échappement systématique, jetons CSRF sur tous les formulaires (suppression en POST),
+limitation des essais de connexion, session sécurisée (HttpOnly, SameSite), contrôle strict des images envoyées,
+aucun script exécutable dans `uploads/`.
 
-## Personnalisation
-Les catégories initiales sont modifiables dans la table `categories`. Les photos produits se téléversent depuis l'administration.
+## Installation locale (XAMPP)
+1. Copier le dossier `pcupgrade-pro` dans `C:\xampp\htdocs\`.
+2. Démarrer Apache et MySQL dans XAMPP, puis importer `database.sql` dans phpMyAdmin.
+   *(Base déjà créée avec l'ancienne version ? Exécutez seulement `database-update.sql`.)*
+3. Copier `config/config.example.php` en `config/config.php`, puis le modifier : base de données, numéro WhatsApp, e-mail, adresse.
+4. Ouvrir `http://localhost/pcupgrade-pro/admin/` : s'il n'y a pas encore d'administrateur, un lien mène à la création du compte.
+5. **Supprimer ensuite le fichier `admin/setup.php`.**
+
+## Mise en ligne
+- Dans `config/config.php` : `APP_DEBUG` à `false`, vrais identifiants MySQL, numéro WhatsApp officiel (format international, sans `+`).
+- Activer HTTPS (le cookie de session devient alors « secure » automatiquement).
+- Vérifier les droits d'écriture de `uploads/produits/`.
+- Sauvegarder régulièrement la base de données et le dossier `uploads/produits/`.
+
+## Structure
+```
+admin/        espace d'administration
+assets/       css et js
+config/       config.example.php (modèle) — config.php est ignoré par Git
+includes/     en-têtes, pieds de page, cartes produit, carrousel
+uploads/      photos des produits (non versionnées)
+```
