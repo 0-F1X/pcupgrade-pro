@@ -4,6 +4,7 @@ $adminTitle  = $adminTitle ?? 'Administration';
 $adminActive = $adminActive ?? '';
 $adminNav = [
     'dashboard'  => ['dashboard.php',  'Tableau de bord', 'bi-speedometer2'],
+    'stats'      => ['statistiques.php', 'Statistiques',    'bi-bar-chart-line'],
     'produits'   => ['produits.php',   'Produits',        'bi-box-seam'],
     'categories' => ['categories.php', 'Catégories',      'bi-tags'],
     'password'   => ['password.php',   'Mot de passe',    'bi-shield-lock'],

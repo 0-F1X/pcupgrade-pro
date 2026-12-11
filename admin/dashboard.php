@@ -66,6 +66,7 @@ require __DIR__ . '/../includes/admin-header.php';
     <section class="adm-card mb-4">
       <div class="adm-card-head"><h2>Raccourcis</h2></div>
       <div class="adm-quick">
+        <a href="statistiques.php"><i class="bi bi-bar-chart-line"></i>Voir les statistiques</a>
         <a href="produits.php"><i class="bi bi-box-seam"></i>Gérer les produits</a>
         <a href="categories.php"><i class="bi bi-tags"></i>Gérer les catégories</a>
         <a href="../produits.php" target="_blank" rel="noopener"><i class="bi bi-grid"></i>Voir le catalogue</a>

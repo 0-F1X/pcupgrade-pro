@@ -2,8 +2,8 @@
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/includes/site.php';
 
-$pageTitle       = 'Nos produits';
-$metaDescription = 'Catalogue PCUPGRADE PRO : ordinateurs, matériels informatiques et mobilier de bureau. Recherchez, filtrez et demandez un devis sur WhatsApp.';
+$pageTitle       = __('Nos produits');
+$metaDescription = __('Catalogue PCUPGRADE PRO : ordinateurs, matériels informatiques et mobilier de bureau. Recherchez, filtrez et demandez un devis sur WhatsApp.');
 $activeNav       = 'products';
 $perPage         = 12;
 
@@ -21,10 +21,10 @@ $page       = max(1, (int)(filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) 
 
 // Tri : liste blanche, jamais de valeur du visiteur dans le SQL
 $tris = [
-    'recent'    => ['Plus récents',        'p.created_at DESC'],
-    'prix_asc'  => ['Prix croissant',      'p.prix IS NULL, p.prix ASC, p.created_at DESC'],
-    'prix_desc' => ['Prix décroissant',    'p.prix IS NULL, p.prix DESC, p.created_at DESC'],
-    'nom'       => ['Nom (A à Z)',         'p.nom ASC'],
+    'recent'    => [__('Plus récents'),        'p.created_at DESC'],
+    'prix_asc'  => [__('Prix croissant'),      'p.prix IS NULL, p.prix ASC, p.created_at DESC'],
+    'prix_desc' => [__('Prix décroissant'),    'p.prix IS NULL, p.prix DESC, p.created_at DESC'],
+    'nom'       => [__('Nom (A à Z)'),         'p.nom ASC'],
 ];
 $tri = (string)($_GET['tri'] ?? 'recent');
 if (!isset($tris[$tri])) $tri = 'recent';
@@ -73,9 +73,9 @@ require __DIR__ . '/includes/header.php';
 
 <section class="pc-page-head">
   <div class="container">
-    <nav aria-label="Fil d'Ariane"><ol class="pc-crumb"><li><a href="index.php">Accueil</a></li><li aria-current="page">Nos produits</li></ol></nav>
-    <h1 data-aos="fade-up">Nos produits</h1>
-    <p data-aos="fade-up" data-aos-delay="80">Matériels informatiques et mobilier de bureau professionnels. Ouvrez une fiche ou demandez directement un devis.</p>
+    <nav aria-label="<?= t("Fil d'Ariane") ?>"><ol class="pc-crumb"><li><a href="index.php"><?= t('Accueil') ?></a></li><li aria-current="page"><?= t('Nos produits') ?></li></ol></nav>
+    <h1 data-aos="fade-up"><?= t('Nos produits') ?></h1>
+    <p data-aos="fade-up" data-aos-delay="80"><?= t('Matériels informatiques et mobilier de bureau professionnels. Ouvrez une fiche ou demandez directement un devis.') ?></p>
   </div>
 </section>
 
@@ -86,11 +86,11 @@ require __DIR__ . '/includes/header.php';
       <?php if ($categoryId): ?><input type="hidden" name="categorie" value="<?= $categoryId ?>"><?php endif; ?>
       <div class="pc-search">
         <i class="bi bi-search"></i>
-        <input type="search" name="q" maxlength="80" placeholder="Rechercher un produit…" value="<?= e($q) ?>" aria-label="Rechercher un produit">
-        <?php if ($q !== ''): ?><a href="<?= e($url(['q' => null])) ?>" class="pc-clear" aria-label="Effacer la recherche"><i class="bi bi-x-lg"></i></a><?php endif; ?>
+        <input type="search" name="q" maxlength="80" placeholder="<?= t('Rechercher un produit…') ?>" value="<?= e($q) ?>" aria-label="<?= t('Rechercher un produit') ?>">
+        <?php if ($q !== ''): ?><a href="<?= e($url(['q' => null])) ?>" class="pc-clear" aria-label="<?= t('Effacer la recherche') ?>"><i class="bi bi-x-lg"></i></a><?php endif; ?>
       </div>
       <div class="pc-sort">
-        <label for="tri" class="visually-hidden">Trier</label>
+        <label for="tri" class="visually-hidden"><?= t('Trier') ?></label>
         <i class="bi bi-sort-down"></i>
         <select name="tri" id="tri" data-autosubmit>
           <?php foreach ($tris as $key => [$label]): ?>
@@ -98,17 +98,17 @@ require __DIR__ . '/includes/header.php';
           <?php endforeach; ?>
         </select>
       </div>
-      <button class="btn btn-pc-red"><i class="bi bi-search me-2 d-md-none"></i>Rechercher</button>
+      <button class="btn btn-pc-red"><i class="bi bi-search me-2 d-md-none"></i><?= t('Rechercher') ?></button>
     </form>
 
-    <div class="pc-chips" role="list" aria-label="Catégories">
-      <a role="listitem" class="pc-chip-f<?= !$categoryId ? ' active' : '' ?>" href="<?= e($url(['categorie' => null])) ?>"><i class="bi bi-grid-fill"></i> Tout <span><?= $totalAll ?></span></a>
+    <div class="pc-chips" role="list" aria-label="<?= t('Catégories') ?>">
+      <a role="listitem" class="pc-chip-f<?= !$categoryId ? ' active' : '' ?>" href="<?= e($url(['categorie' => null])) ?>"><i class="bi bi-grid-fill"></i> <?= t('Tout') ?> <span><?= $totalAll ?></span></a>
       <?php foreach ($categories as $c): ?>
-        <a role="listitem" class="pc-chip-f<?= $categoryId === (int)$c['id'] ? ' active' : '' ?>" href="<?= e($url(['categorie' => (int)$c['id']])) ?>"><i class="bi <?= e(cat_icon($c['nom'])) ?>"></i> <?= e($c['nom']) ?> <span><?= (int)$c['total'] ?></span></a>
+        <a role="listitem" class="pc-chip-f<?= $categoryId === (int)$c['id'] ? ' active' : '' ?>" href="<?= e($url(['categorie' => (int)$c['id']])) ?>"><i class="bi <?= e(cat_icon($c['nom'])) ?>"></i> <?= e(__($c['nom'])) ?> <span><?= (int)$c['total'] ?></span></a>
       <?php endforeach; ?>
     </div>
 
-    <p class="pc-count"><strong><?= $total ?></strong> produit<?= $total > 1 ? 's' : '' ?><?= $q !== '' ? ' pour « ' . e($q) . ' »' : '' ?></p>
+    <p class="pc-count"><strong><?= $total ?></strong> <?= t($total > 1 ? 'produits' : 'produit') ?><?= $q !== '' ? t(' pour « %s »', $q) : '' ?></p>
 
     <div class="row g-3 g-lg-4">
       <?php foreach ($products as $i => $product): ?>
@@ -118,21 +118,21 @@ require __DIR__ . '/includes/header.php';
         <div class="col-12">
           <div class="pc-empty">
             <i class="bi bi-search"></i>
-            <p>Aucun produit ne correspond à votre recherche pour le moment.</p>
-            <a class="btn btn-pc-wa" href="<?= e(wa_link('', 'Bonjour ' . SITE_NAME . ', je cherche un produit' . ($q !== '' ? ' : ' . $q : '') . '.')) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Demander ce produit</a>
+            <p><?= t('Aucun produit ne correspond à votre recherche pour le moment.') ?></p>
+            <a class="btn btn-pc-wa" href="<?= e(wa_link('', __('Bonjour %s, je cherche un produit%s.', SITE_NAME, $q !== '' ? __(' : %s', $q) : ''))) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i><?= t('Demander ce produit') ?></a>
           </div>
         </div>
       <?php endif; ?>
     </div>
 
     <?php if ($pages > 1): ?>
-      <nav class="mt-5" aria-label="Pagination">
+      <nav class="mt-5" aria-label="<?= t('Pagination') ?>">
         <ul class="pagination pc-pagination justify-content-center flex-wrap">
-          <li class="page-item<?= $page <= 1 ? ' disabled' : '' ?>"><a class="page-link" href="<?= e($url(['page' => $page > 2 ? $page - 1 : null])) ?>" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a></li>
+          <li class="page-item<?= $page <= 1 ? ' disabled' : '' ?>"><a class="page-link" href="<?= e($url(['page' => $page > 2 ? $page - 1 : null])) ?>" aria-label="<?= t('Page précédente') ?>"><i class="bi bi-chevron-left"></i></a></li>
           <?php for ($i = 1; $i <= $pages; $i++): ?>
             <li class="page-item<?= $i === $page ? ' active' : '' ?>"><a class="page-link" href="<?= e($url(['page' => $i > 1 ? $i : null])) ?>"><?= $i ?></a></li>
           <?php endfor; ?>
-          <li class="page-item<?= $page >= $pages ? ' disabled' : '' ?>"><a class="page-link" href="<?= e($url(['page' => $page + 1])) ?>" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a></li>
+          <li class="page-item<?= $page >= $pages ? ' disabled' : '' ?>"><a class="page-link" href="<?= e($url(['page' => $page + 1])) ?>" aria-label="<?= t('Page suivante') ?>"><i class="bi bi-chevron-right"></i></a></li>
         </ul>
       </nav>
     <?php endif; ?>

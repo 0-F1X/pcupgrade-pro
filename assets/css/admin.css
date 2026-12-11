@@ -120,3 +120,27 @@ html{overflow-x:hidden}
 
 .adm .adm-search input{padding-left:2.4rem}
 @media(max-width:767px){.adm-card .adm-table td:nth-child(2){min-width:0}.adm-table.adm-compact td:nth-child(2){min-width:0}}
+
+/* ===== Statistiques ===== */
+.adm-period{display:inline-flex;background:#fff;border:1px solid var(--trait);border-radius:999px;padding:.25rem;gap:.15rem}
+.adm-period a{padding:.4rem 1rem;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--gris);text-decoration:none}
+.adm-period a.on{background:var(--marine,#08233d);color:#fff}
+.adm-note{display:flex;gap:.7rem;align-items:flex-start;background:#eef6fc;border:1px solid #cfe3f3;border-radius:12px;padding:.85rem 1.1rem;font-size:.9rem;color:#24465f;margin-bottom:1.5rem}
+.adm-note i{color:var(--bleu);font-size:1.1rem;margin-top:.1rem}
+.adm-stat .adm-delta{display:block;font-size:.78rem;font-weight:600;margin-top:.2rem;color:var(--gris)}
+.adm-stat .adm-delta.up{color:#12a150}.adm-stat .adm-delta.down{color:var(--rouge)}
+.adm-stat.wa .adm-stat-ico{background:linear-gradient(135deg,#12a150,#25d366)}
+.adm-stat.mail .adm-stat-ico{background:linear-gradient(135deg,var(--bleu),#3a9be0)}
+.adm-chart{padding:1rem 1.2rem 1.2rem;overflow-x:auto}
+.adm-chart svg{display:block;width:100%;height:auto;min-width:480px}
+.adm-chart.sm svg{min-width:0}
+.adm-legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding:0 1.3rem 1rem;font-size:.86rem;color:#33475b}
+.adm-legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.45rem;vertical-align:-1px}
+.adm-donut{max-width:230px;margin:0 auto}
+.adm-hbars{list-style:none;margin:0;padding:1rem 1.3rem 1.2rem;display:flex;flex-direction:column;gap:.85rem}
+.adm-hbars li{display:grid;grid-template-columns:minmax(0,46%) 1fr 2.2rem;gap:.7rem;align-items:center;font-size:.88rem}
+.adm-hbars .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-hbars .bar{height:.7rem;background:#e9eff5;border-radius:999px;overflow:hidden}
+.adm-hbars .bar i{display:block;height:100%;border-radius:999px}
+.adm-hbars b{text-align:right}
+.adm-chart-empty{padding:1.5rem 1.3rem;color:var(--gris);margin:0}

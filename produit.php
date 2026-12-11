@@ -15,9 +15,9 @@ $product = $stmt->fetch();
 
 if (!$product) {
     http_response_code(404);
-    $pageTitle = 'Produit introuvable';
+    $pageTitle = __('Produit introuvable');
     require __DIR__ . '/includes/header.php';
-    echo '<section class="pc-section"><div class="container"><div class="pc-empty"><i class="bi bi-emoji-frown"></i><h1 class="h3">Produit introuvable</h1><p>Ce produit n\'existe pas ou n\'est plus disponible.</p><a class="btn btn-pc-red" href="produits.php">Retour au catalogue</a></div></div></section>';
+    echo '<section class="pc-section"><div class="container"><div class="pc-empty"><i class="bi bi-emoji-frown"></i><h1 class="h3">' . t('Produit introuvable') . '</h1><p>' . t("Ce produit n'existe pas ou n'est plus disponible.") . '</p><a class="btn btn-pc-red" href="produits.php">' . t('Retour au catalogue') . '</a></div></div></section>';
     require __DIR__ . '/includes/footer.php';
     exit;
 }
@@ -36,7 +36,7 @@ if ($product['categorie_id']) {
 
 $current         = $product;
 $pageTitle       = $product['nom'];
-$metaDescription = excerpt((string)$product['description']) ?: 'Découvrez ' . $product['nom'] . ' chez ' . SITE_NAME . '.';
+$metaDescription = excerpt((string)$product['description']) ?: __('Découvrez %s chez %s.', $product['nom'], SITE_NAME);
 $ogImage         = $product['image'] ? img_url($product['image']) : 'assets/img/logo.jpg';
 $hasPrice        = $product['prix'] !== null && $product['prix'] !== '';
 
@@ -59,11 +59,11 @@ require __DIR__ . '/includes/header.php';
 
 <section class="pc-page-head slim">
   <div class="container">
-    <nav aria-label="Fil d'Ariane">
+    <nav aria-label="<?= t("Fil d'Ariane") ?>">
       <ol class="pc-crumb">
-        <li><a href="index.php">Accueil</a></li>
-        <li><a href="produits.php">Nos produits</a></li>
-        <?php if ($product['categorie_id']): ?><li><a href="produits.php?categorie=<?= (int)$product['categorie_id'] ?>"><?= e($product['categorie']) ?></a></li><?php endif; ?>
+        <li><a href="index.php"><?= t('Accueil') ?></a></li>
+        <li><a href="produits.php"><?= t('Nos produits') ?></a></li>
+        <?php if ($product['categorie_id']): ?><li><a href="produits.php?categorie=<?= (int)$product['categorie_id'] ?>"><?= e(__($product['categorie'])) ?></a></li><?php endif; ?>
         <li aria-current="page"><?= e($product['nom']) ?></li>
       </ol>
     </nav>
@@ -76,7 +76,7 @@ require __DIR__ . '/includes/header.php';
       <div class="col-lg-6" data-aos="fade-right">
         <div class="pc-gallery">
           <?php if ($product['image']): ?>
-            <a href="<?= e(img_url($product['image'])) ?>" class="glightbox" data-gallery="produit" data-title="<?= e($product['nom']) ?>" aria-label="Agrandir la photo">
+            <a href="<?= e(img_url($product['image'])) ?>" class="glightbox" data-gallery="produit" data-title="<?= e($product['nom']) ?>" aria-label="<?= t('Agrandir la photo') ?>">
               <img src="<?= e(img_url($product['image'])) ?>" alt="<?= e($product['nom']) ?>">
               <span class="pc-zoom"><i class="bi bi-arrows-fullscreen"></i></span>
             </a>
@@ -88,29 +88,29 @@ require __DIR__ . '/includes/header.php';
 
       <div class="col-lg-6" data-aos="fade-left">
         <div class="d-flex flex-wrap gap-2 mb-3">
-          <span class="pc-badge static"><?= e($product['categorie'] ?? 'Produit') ?></span>
-          <span class="pc-ref">Réf. <?= e(product_ref((int)$product['id'])) ?></span>
+          <span class="pc-badge static"><?= e(__($product['categorie'] ?? 'Produit')) ?></span>
+          <span class="pc-ref"><?= t('Réf. %s', product_ref((int)$product['id'])) ?></span>
         </div>
         <h1 class="pc-product-title"><?= e($product['nom']) ?></h1>
-        <div class="pc-detail-price<?= $hasPrice ? '' : ' on-request' ?>"><?= e(price_label($product['prix'], 'Prix sur demande')) ?></div>
+        <div class="pc-detail-price<?= $hasPrice ? '' : ' on-request' ?>"><?= e(price_text($product['prix'], 'Prix sur demande')) ?></div>
 
         <?php if (trim((string)$product['description']) !== ''): ?>
           <p class="pc-desc"><?= nl2br(e($product['description'])) ?></p>
         <?php endif; ?>
 
         <div class="d-grid gap-2 d-sm-flex mt-4">
-          <a class="btn btn-pc-wa btn-lg flex-sm-grow-1" href="<?= e(wa_link($product['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Demander un devis</a>
-          <a class="btn btn-pc-ghost btn-lg" href="tel:+<?= e(SITE_WA) ?>"><i class="bi bi-telephone me-2"></i>Appeler</a>
+          <a class="btn btn-pc-wa btn-lg flex-sm-grow-1" data-product="<?= (int)$product['id'] ?>" href="<?= e(wa_link($product['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i><?= t('Demander un devis') ?></a>
+          <a class="btn btn-pc-ghost btn-lg" href="tel:+<?= e(SITE_WA) ?>"><i class="bi bi-telephone me-2"></i><?= t('Appeler') ?></a>
         </div>
         <div class="d-flex flex-wrap gap-3 mt-3 small">
-          <a class="pc-link" href="mailto:<?= e(SITE_MAIL) ?>?subject=<?= rawurlencode('Demande de devis : ' . $product['nom']) ?>"><i class="bi bi-envelope"></i> Écrire par e-mail</a>
-          <button type="button" class="pc-link btn-reset" data-share data-title="<?= e($product['nom']) ?>"><i class="bi bi-share"></i> <span>Partager</span></button>
+          <a class="pc-link" data-product="<?= (int)$product['id'] ?>" href="mailto:<?= e(SITE_MAIL) ?>?subject=<?= rawurlencode(__('Demande de devis : %s', $product['nom'])) ?>"><i class="bi bi-envelope"></i> <?= t('Écrire par e-mail') ?></a>
+          <button type="button" class="pc-link btn-reset" data-share data-title="<?= e($product['nom']) ?>"><i class="bi bi-share"></i> <span><?= t('Partager') ?></span></button>
         </div>
 
         <ul class="pc-assure">
-          <li><i class="bi bi-check-circle-fill"></i> Prix et disponibilité confirmés par notre équipe</li>
-          <li><i class="bi bi-check-circle-fill"></i> Réponse rapide sur WhatsApp</li>
-          <li><i class="bi bi-check-circle-fill"></i> Conseils pour choisir l'équipement adapté</li>
+          <li><i class="bi bi-check-circle-fill"></i> <?= t('Prix et disponibilité confirmés par notre équipe') ?></li>
+          <li><i class="bi bi-check-circle-fill"></i> <?= t('Réponse rapide sur WhatsApp') ?></li>
+          <li><i class="bi bi-check-circle-fill"></i> <?= t("Conseils pour choisir l'équipement adapté") ?></li>
         </ul>
       </div>
     </div>
@@ -123,8 +123,8 @@ require __DIR__ . '/includes/header.php';
 
 <!-- Barre d'action fixe sur téléphone -->
 <div class="pc-sticky-cta d-lg-none">
-  <div class="pc-sticky-info"><strong><?= e(price_label($current['prix'], 'Prix sur demande')) ?></strong><small><?= e(excerpt($current['nom'], 28)) ?></small></div>
-  <a class="btn btn-pc-wa" href="<?= e(wa_link($current['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Devis</a>
+  <div class="pc-sticky-info"><strong><?= e(price_text($current['prix'], 'Prix sur demande')) ?></strong><small><?= e(excerpt($current['nom'], 28)) ?></small></div>
+  <a class="btn btn-pc-wa" data-product="<?= (int)$current['id'] ?>" href="<?= e(wa_link($current['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i><?= t('Devis') ?></a>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

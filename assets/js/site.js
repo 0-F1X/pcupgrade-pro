@@ -77,10 +77,33 @@
         if (navigator.share) { navigator.share(data).catch(function () {}); return; }
         if (navigator.clipboard) {
           navigator.clipboard.writeText(data.url).then(function () {
-            if (label) { var old = label.textContent; label.textContent = 'Lien copié'; setTimeout(function () { label.textContent = old; }, 1800); }
+            if (label) { var old = label.textContent; label.textContent = (window.PC_T && PC_T.copied) || 'Lien copié'; setTimeout(function () { label.textContent = old; }, 1800); }
           });
         }
       });
+    });
+
+    // Suivi des demandes (alimente la page Statistiques de l'admin) : un clic = une demande lancée
+    var track = function (canal, type, produit, source) {
+      try {
+        var d = new FormData();
+        d.append('canal', canal); d.append('type', type); d.append('source', source);
+        d.append('page', (location.pathname.split('/').pop() || 'index.php'));
+        if (produit) d.append('produit', produit);
+        if (navigator.sendBeacon) { navigator.sendBeacon('track.php', d); }
+        else if (window.fetch) { fetch('track.php', { method: 'POST', body: d, keepalive: true }); }
+      } catch (e) { /* le suivi ne doit jamais gêner le visiteur */ }
+    };
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      var canal = h.indexOf('https://wa.me/') === 0 ? 'whatsapp' : (h.indexOf('mailto:') === 0 ? 'mail' : '');
+      if (!canal) return;
+      var pid = a.getAttribute('data-product') || '';
+      var type = pid ? 'devis' : 'contact';
+      try { if (/proforma/i.test(decodeURIComponent(h))) type = 'proforma'; } catch (e) {}
+      track(canal, type, pid, a.classList.contains('pc-wa-float') ? 'flottant' : 'bouton');
     });
 
     // Formulaire de contact : validation puis ouverture de WhatsApp ou de la messagerie
@@ -94,7 +117,7 @@
       var togglePro = function () {
         if (!box) return;
         box.hidden = !isPro();
-        if (isPro()) { msg.placeholder = 'Produits souhaités, quantités, délai…'; }
+        if (isPro()) { msg.placeholder = (window.PC_T && PC_T.pfHint) || 'Produits souhaités, quantités, délai…'; }
       };
       sujet.addEventListener('change', togglePro);
       togglePro();
@@ -114,21 +137,27 @@
         return ok;
       };
       var texte = function () {
-        var t = 'Bonjour PCUPGRADE PRO, je suis ' + nom.value.trim() + '.\nSujet : ' + sujet.value;
+        var T = window.PC_T || {};
+        var fill = function (tpl, def, v) { return (tpl || def).replace('%s', v); };
+        var none = T.notGiven || 'non communiqué';
+        var sujetTxt = sujet.options[sujet.selectedIndex].text;
+        var t = fill(T.msgHello, 'Bonjour PCUPGRADE PRO, je suis %s.', nom.value.trim()) + '\n' + fill(T.msgSubject, 'Sujet : %s', sujetTxt);
         if (isPro()) {
-          t += '\n\nProforma à établir au nom de : ' + pfNom.value.trim();
-          t += '\nNIF : ' + (pfNif.value.trim() || 'non communiqué');
-          t += '\nSTAT : ' + (pfStat.value.trim() || 'non communiqué');
+          t += '\n\n' + fill(T.msgProName, 'Proforma à établir au nom de : %s', pfNom.value.trim());
+          t += '\n' + fill(T.msgNif, 'NIF : %s', pfNif.value.trim() || none);
+          t += '\n' + fill(T.msgStat, 'STAT : %s', pfStat.value.trim() || none);
         }
         return t + '\n\n' + msg.value.trim();
       };
       $$('[data-send]', form).forEach(function (btn) {
         btn.addEventListener('click', function () {
           if (!valide()) { var bad = $('.is-invalid', form); if (bad) bad.focus(); return; }
+          var typeForm = isPro() ? 'proforma' : (sujet.value === 'Demande de devis' ? 'devis' : 'contact');
+          track(btn.getAttribute('data-send') === 'wa' ? 'whatsapp' : 'mail', typeForm, '', 'formulaire');
           if (btn.getAttribute('data-send') === 'wa') {
             window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(texte()), '_blank', 'noopener');
           } else {
-            window.location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sujet.value) + '&body=' + encodeURIComponent(texte());
+            window.location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(sujet.options[sujet.selectedIndex].text) + '&body=' + encodeURIComponent(texte());
           }
         });
       });

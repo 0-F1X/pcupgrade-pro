@@ -4,12 +4,12 @@
   <div class="container">
     <div class="pc-head" data-aos="fade-up">
       <div>
-        <span class="pc-eyebrow"><?= e($carouselEyebrow ?? 'Découvrez') ?></span>
-        <h2 class="pc-title"><?= e($carouselTitle ?? 'Nos produits') ?></h2>
+        <span class="pc-eyebrow"><?= e(__($carouselEyebrow ?? 'Découvrez')) ?></span>
+        <h2 class="pc-title"><?= e(__($carouselTitle ?? 'Nos produits')) ?></h2>
       </div>
       <div class="d-flex gap-2">
-        <button type="button" class="pc-arrow pc-prev" aria-label="Produits précédents"><i class="bi bi-arrow-left"></i></button>
-        <button type="button" class="pc-arrow pc-next" aria-label="Produits suivants"><i class="bi bi-arrow-right"></i></button>
+        <button type="button" class="pc-arrow pc-prev" aria-label="<?= t('Produits précédents') ?>"><i class="bi bi-arrow-left"></i></button>
+        <button type="button" class="pc-arrow pc-next" aria-label="<?= t('Produits suivants') ?>"><i class="bi bi-arrow-right"></i></button>
       </div>
     </div>
     <div class="swiper pc-swiper" data-aos="fade-up" data-aos-delay="100">

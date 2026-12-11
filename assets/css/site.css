@@ -264,3 +264,13 @@ a.pc-contact-card:hover{transform:translateY(-5px);box-shadow:var(--ombre)}
 .pc-proforma-head>i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--bleu);color:#fff;font-size:1.3rem;flex-shrink:0}
 .pc-proforma-head strong{display:block}.pc-proforma-head small{color:var(--gris)}
 .pc-proforma[hidden],#proforma-box[hidden]{display:none}
+
+/* ===== Sélecteur de langue ===== */
+.pc-lang{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden}
+.pc-lang a{padding:.3rem .8rem;font-weight:700;font-size:.82rem;color:#fff;text-decoration:none;line-height:1.4;letter-spacing:.04em}
+.pc-lang a:hover{background:rgba(255,255,255,.15)}
+.pc-site .pc-lang a.on{background:#fff;color:#08233d}
+
+.pc-lang a{display:inline-flex;align-items:center;gap:.4rem}
+.pc-lang .flag{border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
+.pc-nav .nav-link i{opacity:.85}

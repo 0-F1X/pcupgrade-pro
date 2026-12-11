@@ -1,5 +1,6 @@
 <?php
 /* Réglages et aides propres au site public (la partie admin n'utilise pas ce fichier). */
+require_once __DIR__ . '/i18n.php';
 
 if (!defined('SITE_WA'))          define('SITE_WA', '261349177638');            // WhatsApp, format international sans +
 if (!defined('SITE_PHONE_LABEL')) define('SITE_PHONE_LABEL', '+261 34 91 776 38');
@@ -9,7 +10,7 @@ if (!defined('SITE_PLUSCODE'))    define('SITE_PLUSCODE', '3G9Q+V2 Antananarivo'
 
 function site_address(): string {
     $a = defined('SHOP_ADDRESS') ? trim((string)SHOP_ADDRESS) : '';
-    return $a !== '' ? $a : 'Local 3G9Q+V2, Antananarivo (1er étage)';
+    return $a !== '' ? $a : __('Local 3G9Q+V2, Antananarivo (1er étage)');
 }
 function map_link(): string  { return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(SITE_PLUSCODE); }
 function map_embed(): string { return 'https://maps.google.com/maps?q=' . rawurlencode(SITE_PLUSCODE) . '&z=17&output=embed'; }
@@ -19,9 +20,9 @@ function wa_link(string $productName = '', string $custom = ''): string {
     if ($custom !== '') {
         $message = $custom;
     } elseif ($productName !== '') {
-        $message = 'Bonjour ' . SITE_NAME . ', je souhaite un devis pour : ' . $productName;
+        $message = __('Bonjour %s, je souhaite un devis pour : %s', SITE_NAME, $productName);
     } else {
-        $message = 'Bonjour ' . SITE_NAME . ', je souhaite avoir des informations sur vos produits.';
+        $message = __('Bonjour %s, je souhaite avoir des informations sur vos produits.', SITE_NAME);
     }
     return 'https://wa.me/' . SITE_WA . '?text=' . rawurlencode($message);
 }
