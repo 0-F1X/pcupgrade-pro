@@ -1,0 +1,9 @@
+Logos des marques (page d'accueil)
+
+Dépose ici les logos officiels, avec exactement ces noms :
+  dell.svg   hp.svg   lenovo.svg
+(les formats .png, .webp ou .jpg marchent aussi ; fond transparent de préférence ; hauteur affichée : 34 px)
+
+Où les télécharger : sur la page "presse" / "brand assets" de chaque marque (Dell, HP, Lenovo).
+Utilise-les seulement pour indiquer que tu vends ces marques, sans modifier le logo.
+Tant que le fichier n'existe pas, le site affiche simplement le nom de la marque.

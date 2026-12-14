@@ -167,3 +167,20 @@
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();
+
+
+/* Bouton retour en haut */
+(function () {
+  'use strict';
+  var b = document.querySelector('.pc-top');
+  if (!b) return;
+  b.hidden = false;
+  var ticking = false;
+  function maj() { b.classList.toggle('show', window.scrollY > 500); ticking = false; }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(maj); } }, { passive: true });
+  b.addEventListener('click', function () {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' });
+  });
+  maj();
+})();

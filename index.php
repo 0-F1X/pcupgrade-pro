@@ -92,7 +92,13 @@ require __DIR__ . '/includes/header.php';
         </div>
         <div class="col-lg-5">
           <div class="pc-brands" aria-label="<?= t('Marques proposées') ?>">
-            <span>DELL</span><span>HP</span><span>LENOVO</span>
+            <?php foreach (['dell' => 'DELL', 'hp' => 'HP', 'lenovo' => 'LENOVO'] as $slug => $brand):
+            $logo = null;
+            foreach (['svg', 'png', 'webp', 'jpg'] as $ext) {
+              if (is_file(__DIR__ . "/assets/img/brands/$slug.$ext")) { $logo = "assets/img/brands/$slug.$ext"; break; }
+            } ?>
+            <span><?php if ($logo): ?><img src="<?= e($logo) ?>" alt="" loading="lazy" height="34"><?php endif; ?><b><?= e($brand) ?></b></span>
+          <?php endforeach; ?>
           </div>
         </div>
       </div>

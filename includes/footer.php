@@ -34,6 +34,8 @@
   </div>
 </footer>
 
+<button type="button" class="pc-top" aria-label="<?= t('Retour en haut') ?>" title="<?= t('Retour en haut') ?>" hidden><i class="bi bi-chevron-up" aria-hidden="true"></i></button>
+
 <a class="pc-wa-float" href="<?= e(wa_link()) ?>" target="_blank" rel="noopener" aria-label="<?= t('Écrire sur WhatsApp') ?>"><i class="bi bi-whatsapp"></i></a>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>

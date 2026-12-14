@@ -249,6 +249,9 @@ a.pc-contact-card:hover{transform:translateY(-5px);box-shadow:var(--ombre)}
 .pc-about p{color:var(--gris);font-size:1.05rem;line-height:1.8}
 .pc-brands{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
 .pc-brands span{flex:1 1 90px;text-align:center;font-weight:800;letter-spacing:.14em;font-size:1.15rem;color:var(--marine);background:#fff;border:2px solid var(--trait);border-radius:16px;padding:1.1rem .8rem;transition:transform .25s,border-color .25s,color .25s}
+.pc-brands span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
+.pc-brands span b{font-weight:800}
+.pc-brands span img{height:34px;width:auto;max-width:100%;object-fit:contain}
 .pc-brands span:hover{transform:translateY(-4px);border-color:var(--bleu);color:var(--bleu)}
 @media(max-width:767px){.pc-about{padding:1.6rem}}
 
@@ -274,3 +277,11 @@ a.pc-contact-card:hover{transform:translateY(-5px);box-shadow:var(--ombre)}
 .pc-lang a{display:inline-flex;align-items:center;gap:.4rem}
 .pc-lang .flag{border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
 .pc-nav .nav-link i{opacity:.85}
+
+/* ----- Bouton retour en haut ----- */
+.pc-top{position:fixed;right:calc(1.1rem + 7px);bottom:5.6rem;z-index:1034;width:44px;height:44px;border-radius:50%;border:2px solid var(--trait);background:#fff;color:var(--marine);font-size:1.2rem;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 8px 22px rgba(8,35,61,.18);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s,background .2s,color .2s,border-color .2s}
+.pc-top[hidden]{display:none}
+.pc-top.show{opacity:1;transform:none;pointer-events:auto}
+.pc-top:hover{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.pc-top:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+@media(max-width:991px){body:has(.pc-sticky-cta) .pc-top{bottom:9.6rem}}

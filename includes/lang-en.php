@@ -105,4 +105,5 @@ return [
     'Ordinateur portable' => 'Laptop', 'Tables de bureau' => 'Office desks', 'Table de bureau' => 'Office desk', 'Tables bureautique' => 'Office desks',
     'Imprimantes' => 'Printers', 'Écrans' => 'Monitors', 'Réseau' => 'Networking', 'Accessoires' => 'Accessories',
     'Matériel informatique' => 'IT equipment', 'Matériels informatiques' => 'IT equipment', 'Chaises' => 'Chairs', 'Mobiliers de bureau' => 'Office furniture',
+    'Retour en haut' => 'Back to top',
 ];
