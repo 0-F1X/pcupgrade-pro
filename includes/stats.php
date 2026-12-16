@@ -3,7 +3,7 @@
 date_default_timezone_set('Indian/Antananarivo');
 
 const EVENT_CANALS  = ['whatsapp' => 'WhatsApp', 'mail' => 'E-mail'];
-const EVENT_TYPES   = ['devis' => 'Devis produit', 'proforma' => 'Proforma', 'contact' => 'Contact / renseignement'];
+const EVENT_TYPES   = ['commande' => 'Commande', 'devis' => 'Devis produit', 'proforma' => 'Proforma', 'contact' => 'Contact / renseignement'];
 const EVENT_SOURCES = ['bouton' => 'Bouton du site', 'formulaire' => 'Formulaire de contact', 'flottant' => 'Bouton WhatsApp flottant'];
 const COLOR_WA = '#12a150';
 const COLOR_MAIL = '#0b72bd';
@@ -38,7 +38,7 @@ function stats_load(int $days): array {
     $start = new DateTimeImmutable('today -' . ($days - 1) . ' days');
     $prev  = $start->modify('-' . $days . ' days');
     $s = ['days' => $days, 'total' => 0, 'prev' => 0, 'canal' => ['whatsapp' => 0, 'mail' => 0],
-          'type' => ['devis' => 0, 'proforma' => 0, 'contact' => 0], 'source' => ['bouton' => 0, 'formulaire' => 0, 'flottant' => 0],
+          'type' => ['commande' => 0, 'devis' => 0, 'proforma' => 0, 'contact' => 0], 'source' => ['bouton' => 0, 'formulaire' => 0, 'flottant' => 0],
           'labels' => [], 'wa' => [], 'mail' => [], 'hour' => array_fill(0, 24, 0), 'wday' => array_fill(1, 7, 0), 'products' => []];
     if (!events_ensure()) return $s;
     $perDay = [];

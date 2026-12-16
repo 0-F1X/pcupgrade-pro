@@ -5,8 +5,8 @@ $metaDescription = $metaDescription ?? __('PCUPGRADE PRO : matériels informatiq
 $activeNav       = $activeNav ?? '';
 $ogImage         = $ogImage ?? 'assets/img/logo.jpg';
 $flags = [
-    'fr' => '<svg class="flag" viewBox="0 0 3 2" width="20" height="14" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
-    'en' => '<svg class="flag" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="8"/></svg>',
+    'fr' => '<svg class="flag" preserveAspectRatio="xMidYMid slice" viewBox="0 0 3 2" width="20" height="14" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
+    'en' => '<svg class="flag" preserveAspectRatio="xMidYMid slice" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="8"/></svg>',
 ];
 $navItems = [
     'home'     => ['index.php',    __('Accueil'),      'bi-house'],
@@ -60,6 +60,7 @@ $navItems = [
         <img src="assets/img/logo-sm.jpg" width="44" height="44" alt="">
         <span class="wm"><b>PC</b> UPGRADE<i></i><em>pro</em></span>
       </a>
+      <button type="button" class="pc-cart-btn ms-auto ms-lg-3 me-2 me-lg-0 order-lg-last" data-cart-open aria-label="<?= t('Voir le panier') ?>" title="<?= t('Voir le panier') ?>"><i class="bi bi-cart3" aria-hidden="true"></i><span class="pc-cart-count" hidden>0</span></button>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="<?= t('Ouvrir le menu') ?>"><span class="navbar-toggler-icon"></span></button>
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">

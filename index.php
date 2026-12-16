@@ -11,7 +11,7 @@ $categories = db()->query(
      FROM categories c
      LEFT JOIN produits p ON p.categorie_id = c.id AND p.visible = 1
      GROUP BY c.id, c.nom
-     ORDER BY c.nom'
+     ORDER BY total DESC, c.nom'
 )->fetchAll();
 $totalProduits = (int)db()->query('SELECT COUNT(*) FROM produits WHERE visible = 1')->fetchColumn();
 
@@ -56,9 +56,55 @@ require __DIR__ . '/includes/header.php';
   <svg class="pc-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 80 480 0 720 25S1200 75 1440 30V70H0Z"/></svg>
 </section>
 
-<!-- ===== Atouts ===== -->
-<section class="pc-section pt-4">
+<!-- ===== Produits récents ===== -->
+<?php if ($carouselProducts): ?>
+  <?php $carouselTitle = 'Produits récents'; $carouselEyebrow = 'Nouveautés'; $carouselMoreUrl = 'produits.php'; require __DIR__ . '/includes/product-carousel.php'; ?>
+<?php else: ?>
+  <section class="pc-section">
+    <div class="container">
+      <span class="pc-eyebrow"><?= t('Nouveautés') ?></span>
+      <h2 class="pc-title mb-4"><?= t('Produits récents') ?></h2>
+      <div class="pc-empty"><?= t('Le catalogue sera bientôt mis à jour.') ?></div>
+    </div>
+  </section>
+<?php endif; ?>
+
+<!-- ===== Catégories ===== -->
+<section class="pc-section pc-section-alt pc-cats">
   <div class="container">
+    <div class="pc-head" data-aos="fade-up">
+      <div>
+        <span class="pc-eyebrow"><?= t('Notre catalogue') ?></span>
+        <h2 class="pc-title"><?= t('Nos catégories') ?></h2>
+      </div>
+      <a class="pc-link" href="produits.php"><?= t('Tous les produits') ?> <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      <?php foreach ($categories as $i => $category): ?>
+        <div class="col-6 col-lg-3" data-aos="fade-up" data-aos-delay="<?= ($i % 4) * 70 ?>">
+          <?php $total = (int)$category['total']; ?>
+          <a class="pc-cat<?= $total ? '' : ' is-empty' ?>" href="produits.php?categorie=<?= (int)$category['id'] ?>">
+            <span class="pc-ico"><i class="bi <?= e(cat_icon($category['nom'])) ?>"></i></span>
+            <strong><?= e(__($category['nom'])) ?></strong>
+            <small><?= $total ? $total . ' ' . t($total > 1 ? 'produits' : 'produit') : t('Bientôt disponible') ?></small>
+            <?php if ($total): ?><span class="pc-cat-more"><?= t('Voir les produits') ?> <i class="bi bi-arrow-right"></i></span><?php endif; ?>
+          </a>
+        </div>
+      <?php endforeach; ?>
+      <?php if (!$categories): ?>
+        <div class="col-12"><div class="pc-empty"><?= t('Les catégories seront bientôt disponibles.') ?></div></div>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Atouts ===== -->
+<section class="pc-section pc-atouts">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <span class="pc-eyebrow"><?= t('Pourquoi nous choisir') ?></span>
+      <h2 class="pc-title"><?= t('Les avantages PCUPGRADE PRO') ?></h2>
+    </div>
     <div class="row g-4">
       <?php
       $atouts = [
@@ -105,47 +151,6 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
-
-<!-- ===== Catégories ===== -->
-<section class="pc-section pc-section-alt">
-  <div class="container">
-    <div class="pc-head" data-aos="fade-up">
-      <div>
-        <span class="pc-eyebrow"><?= t('Notre catalogue') ?></span>
-        <h2 class="pc-title"><?= t('Nos catégories') ?></h2>
-      </div>
-      <a class="pc-link" href="produits.php"><?= t('Tous les produits') ?> <i class="bi bi-arrow-right"></i></a>
-    </div>
-    <div class="row g-3 g-lg-4">
-      <?php foreach ($categories as $i => $category): ?>
-        <div class="col-6 col-lg-3" data-aos="fade-up" data-aos-delay="<?= ($i % 4) * 70 ?>">
-          <a class="pc-cat" href="produits.php?categorie=<?= (int)$category['id'] ?>">
-            <span class="pc-ico"><i class="bi <?= e(cat_icon($category['nom'])) ?>"></i></span>
-            <strong><?= e(__($category['nom'])) ?></strong>
-            <small><?= (int)$category['total'] ?> <?= t((int)$category['total'] > 1 ? 'produits' : 'produit') ?></small>
-            <i class="bi bi-arrow-up-right pc-cat-go"></i>
-          </a>
-        </div>
-      <?php endforeach; ?>
-      <?php if (!$categories): ?>
-        <div class="col-12"><div class="pc-empty"><?= t('Les catégories seront bientôt disponibles.') ?></div></div>
-      <?php endif; ?>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Produits récents ===== -->
-<?php if ($carouselProducts): ?>
-  <?php $carouselTitle = 'Produits récents'; $carouselEyebrow = 'Nouveautés'; require __DIR__ . '/includes/product-carousel.php'; ?>
-<?php else: ?>
-  <section class="pc-section">
-    <div class="container">
-      <span class="pc-eyebrow"><?= t('Nouveautés') ?></span>
-      <h2 class="pc-title mb-4"><?= t('Produits récents') ?></h2>
-      <div class="pc-empty"><?= t('Le catalogue sera bientôt mis à jour.') ?></div>
-    </div>
-  </section>
-<?php endif; ?>
 
 <!-- ===== Comment commander ===== -->
 <section class="pc-section pc-section-alt">

@@ -97,6 +97,7 @@
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!a) return;
+      if (a.hasAttribute('data-order') && window.bootstrap) return; // ajout au panier : compté à l'envoi de la commande
       var h = a.getAttribute('href') || '';
       var canal = h.indexOf('https://wa.me/') === 0 ? 'whatsapp' : (h.indexOf('mailto:') === 0 ? 'mail' : '');
       if (!canal) return;
@@ -105,6 +106,123 @@
       try { if (/proforma/i.test(decodeURIComponent(h))) type = 'proforma'; } catch (e) {}
       track(canal, type, pid, a.classList.contains('pc-wa-float') ? 'flottant' : 'bouton');
     });
+
+    // Panier (mémorisé dans le navigateur) puis une seule commande sur WhatsApp
+    var orderModal = $('#order-modal'), orderForm = $('#order-form');
+    if (orderModal && orderForm && window.bootstrap) {
+      var oNom = $('#o-nom'), oLieu = $('#o-lieu'), list = $('#o-list'), added = $('#pc-added');
+      var fee = (window.PC_T && typeof PC_T.fee === 'number') ? PC_T.fee : 5000, KEY = 'pc_cart', memory = [], timer = null;
+      var ar = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar'; };
+      var clamp = function (n) { return Math.min(99, Math.max(1, parseInt(n, 10) || 1)); };
+      var load = function () {
+        try {
+          var v = JSON.parse(window.localStorage.getItem(KEY) || '[]');
+          memory = Array.isArray(v) ? v.filter(function (i) { return i && i.id && i.name; }) : [];
+        } catch (e) { /* stockage bloqué : panier gardé pour la page en cours */ }
+        return memory;
+      };
+      var save = function (items) {
+        memory = items;
+        try { window.localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { /* idem */ }
+        render();
+      };
+      var amounts = function (items) {
+        var sum = 0, unknown = false, T = window.PC_T || {}, ask = T.toConfirm || 'Prix à confirmer';
+        items.forEach(function (i) { if (i.price === null) unknown = true; else sum += i.price * i.qty; });
+        var plus = function (n) { return unknown ? ar(n) + ' + ' + ask : ar(n); };
+        return { sub: sum ? plus(sum) : ask, total: sum ? plus(sum + fee) : ask + ' + ' + ar(fee) };
+      };
+      var node = function (tag, cls, text) {
+        var el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      };
+      var button = function (action, id, label, icon, cls) {
+        var b = node('button', cls);
+        b.type = 'button'; b.setAttribute('data-act', action); b.setAttribute('data-id', id); b.setAttribute('aria-label', label);
+        b.appendChild(node('i', 'bi ' + icon));
+        return b;
+      };
+      var render = function () {
+        var items = memory, T = window.PC_T || {};
+        var count = items.reduce(function (n, i) { return n + i.qty; }, 0);
+        $$('.pc-cart-count').forEach(function (c) { c.textContent = count; c.hidden = !count; });
+        $('#o-empty').hidden = !!items.length;
+        $('#o-full').hidden = $('#o-foot').hidden = !items.length;
+        list.textContent = '';
+        items.forEach(function (i) {
+          var li = node('li'), info = node('div', 'info'), q = node('div', 'qty');
+          info.appendChild(node('strong', '', i.name));
+          info.appendChild(node('small', '', i.price === null ? (T.toConfirm || 'Prix à confirmer') : ar(i.price * i.qty)));
+          q.appendChild(button('minus', i.id, T.less || 'Diminuer', 'bi-dash'));
+          q.appendChild(node('span', '', i.qty));
+          q.appendChild(button('plus', i.id, T.more || 'Augmenter', 'bi-plus'));
+          li.appendChild(info); li.appendChild(q);
+          li.appendChild(button('remove', i.id, T.remove || 'Retirer', 'bi-x-lg', 'remove'));
+          list.appendChild(li);
+        });
+        if (items.length) { var a = amounts(items); $('#o-sub').textContent = a.sub; $('#o-total').textContent = a.total; }
+      };
+      var modal = function () { return window.bootstrap.Modal.getOrCreateInstance(orderModal); };
+
+      document.addEventListener('click', function (ev) {
+        if (!ev.target.closest) return;
+        var a = ev.target.closest('a[data-order]');
+        if (a) {
+          ev.preventDefault();
+          var id = a.getAttribute('data-product'), p = a.getAttribute('data-price'), items = load().slice();
+          var line = items.filter(function (i) { return i.id === id; })[0];
+          if (!line) { line = { id: id, qty: 0 }; items.push(line); }
+          line.name = a.getAttribute('data-name');
+          line.price = p === '' ? null : parseInt(p, 10);
+          line.qty = clamp(line.qty + 1);
+          save(items);
+          added.hidden = false;
+          clearTimeout(timer);
+          timer = setTimeout(function () { added.hidden = true; }, 4000);
+          return;
+        }
+        if (ev.target.closest('[data-cart-open]')) { added.hidden = true; load(); render(); modal().show(); }
+      });
+      list.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-act]');
+        if (!b) return;
+        var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), items = memory.slice();
+        items.forEach(function (i) { if (i.id === id && act !== 'remove') i.qty = clamp(i.qty + (act === 'plus' ? 1 : -1)); });
+        if (act === 'remove') items = items.filter(function (i) { return i.id !== id; });
+        save(items);
+        var again = $('button[data-act="' + act + '"][data-id="' + id + '"]', list);
+        if (again) again.focus();
+      });
+      $('#o-clear').addEventListener('click', function () { save([]); });
+      window.addEventListener('storage', function (ev) { if (ev.key === KEY) { load(); render(); } });
+      [oNom, oLieu].forEach(function (f) { f.addEventListener('input', function () { f.classList.remove('is-invalid'); }); });
+      orderForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!memory.length) return;
+        var bad = [oNom, oLieu].filter(function (f) { var vide = !f.value.trim(); f.classList.toggle('is-invalid', vide); return vide; });
+        if (bad.length) { bad[0].focus(); return; }
+        var T = window.PC_T || {}, a = amounts(memory);
+        var fill = function (tpl, def, v) { return (tpl || def).replace('%s', function () { return v; }); };
+        var lines = memory.map(function (i) {
+          return '- ' + i.qty + ' x ' + i.name + ' : ' + (i.price === null ? (T.toConfirm || 'Prix à confirmer') : ar(i.price * i.qty));
+        });
+        var msg = [T.oHello || 'Bonjour PCUPGRADE PRO, je souhaite commander :'].concat(lines, [
+          '',
+          fill(T.oName, 'Nom sur la facture : %s', oNom.value.trim()),
+          fill(T.oPlace, 'Lieu de livraison : %s', oLieu.value.trim()),
+          fill(T.oSub, 'Produits : %s', a.sub),
+          fill(T.oFee, 'Frais coursier : %s', ar(fee)),
+          fill(T.oTotal, 'Total : %s', a.total)
+        ]).join('\n');
+        track('whatsapp', 'commande', memory[0].id, 'bouton');
+        window.open('https://wa.me/' + document.body.getAttribute('data-wa') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      });
+      load(); render();
+    } else {
+      $$('[data-cart-open]').forEach(function (b) { b.hidden = true; });
+    }
 
     // Formulaire de contact : validation puis ouverture de WhatsApp ou de la messagerie
     var form = $('#contact-form');

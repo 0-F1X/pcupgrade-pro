@@ -29,10 +29,50 @@
     <hr>
     <div class="d-flex flex-wrap justify-content-between gap-2 small">
       <span><?= t('© %s %s. Tous droits réservés.', date('Y'), SITE_NAME) ?></span>
-      <span>Madagascar</span>
+      <span><?= e(setting('zone')) ?></span>
     </div>
   </div>
 </footer>
+
+<!-- Panier -->
+<div class="modal fade" id="order-modal" tabindex="-1" aria-labelledby="order-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="order-form" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5 mb-0" id="order-title"><i class="bi bi-cart3 me-2" aria-hidden="true"></i><?= t('Mon panier') ?></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= t('Fermer') ?>"></button>
+      </div>
+      <div class="modal-body">
+        <div class="pc-empty" id="o-empty">
+          <i class="bi bi-cart3"></i><p><?= t('Votre panier est vide.') ?></p>
+          <a class="btn btn-pc-red" href="produits.php"><?= t('Voir les produits') ?></a>
+        </div>
+        <div id="o-full" hidden>
+          <ul class="pc-cart-list" id="o-list"></ul>
+          <button type="button" class="pc-link btn-reset small mb-3 d-flex" id="o-clear"><i class="bi bi-trash"></i> <?= t('Vider le panier') ?></button>
+          <label class="form-label" for="o-nom"><?= t('Nom sur la facture') ?></label>
+          <input class="form-control mb-3" id="o-nom" maxlength="100" autocomplete="name" required>
+          <label class="form-label" for="o-lieu"><?= t('Lieu de livraison') ?></label>
+          <input class="form-control mb-3" id="o-lieu" maxlength="150" autocomplete="street-address" placeholder="<?= t('Quartier, adresse, repère…') ?>" required>
+          <dl class="pc-order-sum">
+            <div><dt><?= t('Produits') ?></dt><dd id="o-sub"></dd></div>
+            <div><dt><?= t('Frais coursier') ?></dt><dd><?= e(ariary(FRAIS_COURSIER)) ?></dd></div>
+            <div class="total"><dt><?= t('Total') ?></dt><dd id="o-total"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="modal-footer" id="o-foot" hidden>
+        <button type="submit" class="btn btn-pc-wa w-100"><i class="bi bi-whatsapp me-2"></i><?= t('Commander sur WhatsApp') ?></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation d'ajout -->
+<div class="pc-added" id="pc-added" role="status" hidden>
+  <span><i class="bi bi-check-circle-fill"></i> <?= t('Ajouté au panier') ?></span>
+  <button type="button" class="btn btn-pc-light btn-sm" data-cart-open><?= t('Voir le panier') ?></button>
+</div>
 
 <button type="button" class="pc-top" aria-label="<?= t('Retour en haut') ?>" title="<?= t('Retour en haut') ?>" hidden><i class="bi bi-chevron-up" aria-hidden="true"></i></button>
 

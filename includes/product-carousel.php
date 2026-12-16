@@ -19,6 +19,11 @@
         <?php endforeach; ?>
       </div>
     </div>
+    <?php if (!empty($carouselMoreUrl)): ?>
+      <div class="text-end mt-2">
+        <a class="btn btn-pc-ghost btn-sm px-4" href="<?= e($carouselMoreUrl) ?>"><?= t('Voir plus') ?> <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+    <?php endif; ?>
   </div>
 </section>
 <?php endif; ?>

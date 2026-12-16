@@ -7,6 +7,7 @@ $adminNav = [
     'stats'      => ['statistiques.php', 'Statistiques',    'bi-bar-chart-line'],
     'produits'   => ['produits.php',   'Produits',        'bi-box-seam'],
     'categories' => ['categories.php', 'Catégories',      'bi-tags'],
+    'infos'      => ['infos.php',      'Informations',    'bi-info-circle'],
     'password'   => ['password.php',   'Mot de passe',    'bi-shield-lock'],
 ];
 $av = static function (string $f): string { $p = __DIR__ . '/../' . $f; return '../' . $f . '?v=' . (is_file($p) ? filemtime($p) : 1); };

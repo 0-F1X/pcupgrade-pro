@@ -18,9 +18,8 @@ function current_lang(): string {
     }
     $cookie = $_COOKIE['pc_lang'] ?? null;
     if (is_string($cookie) && isset(SITE_LANGS[$cookie])) return $lang = $cookie;
-    // Première visite : langue du navigateur (anglais si le navigateur est en anglais), sinon français
-    $accept = strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), 0, 2));
-    return $lang = ($accept === 'en' ? 'en' : 'fr');
+    // Par défaut : français pour tout le monde, quelle que soit la langue du navigateur
+    return $lang = 'fr';
 }
 
 /** Traduit un texte français ; %s, %d… sont remplacés par les arguments. */
@@ -65,5 +64,16 @@ function js_texts(): array {
         'msgNif'     => __('NIF : %s'),
         'msgStat'    => __('STAT : %s'),
         'notGiven'   => __('non communiqué'),
+        'fee'        => FRAIS_COURSIER,
+        'toConfirm'  => __('Prix à confirmer'),
+        'oHello'     => __('Bonjour %s, je souhaite commander :', SITE_NAME),
+        'less'       => __('Diminuer la quantité'),
+        'more'       => __('Augmenter la quantité'),
+        'remove'     => __('Retirer du panier'),
+        'oName'      => __('Nom sur la facture : %s'),
+        'oPlace'     => __('Lieu de livraison : %s'),
+        'oSub'       => __('Produits : %s'),
+        'oFee'       => __('Frais coursier : %s'),
+        'oTotal'     => __('Total : %s'),
     ];
 }

@@ -98,8 +98,12 @@ require __DIR__ . '/includes/header.php';
           <p class="pc-desc"><?= nl2br(e($product['description'])) ?></p>
         <?php endif; ?>
 
-        <div class="d-grid gap-2 d-sm-flex mt-4">
-          <a class="btn btn-pc-wa btn-lg flex-sm-grow-1" data-product="<?= (int)$product['id'] ?>" href="<?= e(wa_link($product['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i><?= t('Demander un devis') ?></a>
+        <div class="d-grid mt-4">
+          <a class="btn btn-pc-red btn-lg"<?= order_attrs($product) ?>><i class="bi bi-cart-plus me-2"></i><?= t('Ajouter au panier') ?></a>
+          <small class="text-muted text-center mt-2"><i class="bi bi-truck"></i> <?= t('Frais coursier : %s', ariary(FRAIS_COURSIER)) ?></small>
+        </div>
+        <div class="d-grid gap-2 d-sm-flex mt-2">
+          <a class="btn btn-pc-ghost btn-lg flex-sm-grow-1" data-product="<?= (int)$product['id'] ?>" href="<?= e(wa_link($product['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text me-2"></i><?= t('Demander un devis') ?></a>
           <a class="btn btn-pc-ghost btn-lg" href="tel:+<?= e(SITE_WA) ?>"><i class="bi bi-telephone me-2"></i><?= t('Appeler') ?></a>
         </div>
         <div class="d-flex flex-wrap gap-3 mt-3 small">
@@ -124,7 +128,7 @@ require __DIR__ . '/includes/header.php';
 <!-- Barre d'action fixe sur téléphone -->
 <div class="pc-sticky-cta d-lg-none">
   <div class="pc-sticky-info"><strong><?= e(price_text($current['prix'], 'Prix sur demande')) ?></strong><small><?= e(excerpt($current['nom'], 28)) ?></small></div>
-  <a class="btn btn-pc-wa" data-product="<?= (int)$current['id'] ?>" href="<?= e(wa_link($current['nom'])) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i><?= t('Devis') ?></a>
+  <a class="btn btn-pc-red"<?= order_attrs($current) ?>><i class="bi bi-cart-plus me-2"></i><?= t('Ajouter') ?></a>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

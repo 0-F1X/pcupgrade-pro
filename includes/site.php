@@ -2,19 +2,21 @@
 /* Réglages et aides propres au site public (la partie admin n'utilise pas ce fichier). */
 require_once __DIR__ . '/i18n.php';
 
-if (!defined('SITE_WA'))          define('SITE_WA', '261349177638');            // WhatsApp, format international sans +
-if (!defined('SITE_PHONE_LABEL')) define('SITE_PHONE_LABEL', '+261 34 91 776 38');
-if (!defined('SITE_MAIL'))        define('SITE_MAIL', 'fideranaandria5@gmail.com');
+require_once __DIR__ . '/settings.php';
 
-if (!defined('SITE_PLUSCODE'))    define('SITE_PLUSCODE', '3G9Q+V2 Antananarivo');   // Plus Code Google Maps du local
+/* Valeurs modifiables dans l'admin, page « Informations » */
+if (!defined('SITE_WA'))          define('SITE_WA', setting('whatsapp'));         // WhatsApp, format international sans +
+if (!defined('SITE_PHONE_LABEL')) define('SITE_PHONE_LABEL', setting('telephone'));
+if (!defined('SITE_MAIL'))        define('SITE_MAIL', setting('email'));
+if (!defined('SITE_PLUSCODE'))    define('SITE_PLUSCODE', setting('carte'));      // position Google Maps du local
 
 function site_address(): string {
-    $a = defined('SHOP_ADDRESS') ? trim((string)SHOP_ADDRESS) : '';
+    $a = setting('adresse') ?: (defined('SHOP_ADDRESS') ? trim((string)SHOP_ADDRESS) : '');
     return $a !== '' ? $a : __('Local 3G9Q+V2, Antananarivo (1er étage)');
 }
 function map_link(): string  { return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(SITE_PLUSCODE); }
 function map_embed(): string { return 'https://maps.google.com/maps?q=' . rawurlencode(SITE_PLUSCODE) . '&z=17&output=embed'; }
-function site_hours(): string   { return defined('SHOP_HOURS') ? trim((string)SHOP_HOURS) : ''; }
+function site_hours(): string   { return setting('horaires') ?: (defined('SHOP_HOURS') ? trim((string)SHOP_HOURS) : ''); }
 
 function wa_link(string $productName = '', string $custom = ''): string {
     if ($custom !== '') {
@@ -25,6 +27,22 @@ function wa_link(string $productName = '', string $custom = ''): string {
         $message = __('Bonjour %s, je souhaite avoir des informations sur vos produits.', SITE_NAME);
     }
     return 'https://wa.me/' . SITE_WA . '?text=' . rawurlencode($message);
+}
+
+/* Frais de coursier ajoutés à chaque commande (en ariary) */
+if (!defined('FRAIS_COURSIER'))   define('FRAIS_COURSIER', (int)setting('coursier'));
+
+function ariary(int $n): string { return number_format($n, 0, ',', ' ') . ' Ar'; }
+
+/* Lien « Ajouter au panier » (site.js) ; sans JavaScript, WhatsApp s'ouvre avec le message à compléter. */
+function order_attrs(array $product): string {
+    $prix = ($product['prix'] === null || $product['prix'] === '') ? '' : (string)(int)$product['prix'];
+    $msg = __('Bonjour %s, je souhaite commander : %s', SITE_NAME, $product['nom']) . "\n"
+         . __('Nom sur la facture : %s', '') . "\n"
+         . __('Lieu de livraison : %s', '') . "\n"
+         . __('Frais coursier : %s', ariary(FRAIS_COURSIER));
+    return ' href="' . e(wa_link('', $msg)) . '" target="_blank" rel="noopener"'
+         . ' data-order data-product="' . (int)$product['id'] . '" data-name="' . e($product['nom']) . '" data-price="' . $prix . '"';
 }
 
 function img_url(?string $file): string {

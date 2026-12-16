@@ -98,7 +98,7 @@ require __DIR__ . '/includes/header.php';
           <?php endforeach; ?>
         </select>
       </div>
-      <button class="btn btn-pc-red"><i class="bi bi-search me-2 d-md-none"></i><?= t('Rechercher') ?></button>
+      <button type="submit" class="btn btn-pc-red pc-search-btn" aria-label="<?= t('Rechercher') ?>" title="<?= t('Rechercher') ?>"><i class="bi bi-search" aria-hidden="true"></i></button>
     </form>
 
     <div class="pc-chips" role="list" aria-label="<?= t('Catégories') ?>">
