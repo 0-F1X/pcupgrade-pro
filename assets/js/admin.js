@@ -41,20 +41,58 @@
       });
     });
 
-    // Recherche dans la liste des produits
+    // Recherche et pagination dans la liste des produits
     document.querySelectorAll('[data-filter-table]').forEach(function (inp) {
-      var table = document.querySelector(inp.getAttribute('data-filter-table'));
-      var vide = document.querySelector(inp.getAttribute('data-filter-table') + '-vide');
+      var sel = inp.getAttribute('data-filter-table');
+      var table = document.querySelector(sel);
+      var vide = document.querySelector(sel + '-vide');
+      var nav = document.querySelector(sel + '-pages');
       if (!table) return;
-      inp.addEventListener('input', function () {
-        var q = inp.value.trim().toLowerCase(), shown = 0;
-        table.querySelectorAll('tbody tr').forEach(function (tr) {
-          var ok = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
-          tr.style.display = ok ? '' : 'none';
-          if (ok) shown++;
+      var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+      var perPage = parseInt(table.getAttribute('data-per-page'), 10) || 0;
+      var cat = document.querySelector('[data-filter-cat="' + sel + '"]');
+      var key = 'adm_page' + sel, page = 1;
+      try {
+        page = parseInt(sessionStorage.getItem(key), 10) || 1;
+        if (cat) { cat.value = sessionStorage.getItem(key + '_cat') || ''; if (cat.selectedIndex < 0) cat.value = ''; }
+      } catch (e) { /* page 1, toutes les catégories */ }
+
+      var render = function () {
+        var q = inp.value.trim().toLowerCase();
+        var c = cat ? cat.value : '';
+        var found = rows.filter(function (tr) {
+          return (!c || tr.getAttribute('data-categorie') === c) && (!q || tr.textContent.toLowerCase().indexOf(q) !== -1);
         });
-        if (vide) vide.classList.toggle('d-none', shown > 0 || !q);
+        var pages = perPage ? Math.max(1, Math.ceil(found.length / perPage)) : 1;
+        page = Math.min(Math.max(1, page), pages);
+        var shown = perPage ? found.slice((page - 1) * perPage, page * perPage) : found;
+        rows.forEach(function (tr) { tr.style.display = shown.indexOf(tr) !== -1 ? '' : 'none'; });
+        if (vide) vide.classList.toggle('d-none', found.length > 0 || (!q && !c));
+        try { sessionStorage.setItem(key, page); } catch (e) { /* non mémorisé */ }
+        if (!nav) return;
+        nav.classList.toggle('d-none', pages < 2);
+        var ul = nav.querySelector('ul');
+        ul.textContent = '';
+        var add = function (label, target, off, active, name) {
+          var li = document.createElement('li'), btn = document.createElement('button');
+          li.className = 'page-item' + (off ? ' disabled' : '') + (active ? ' active' : '');
+          btn.type = 'button'; btn.className = 'page-link'; btn.textContent = label; btn.disabled = off;
+          if (name) btn.setAttribute('aria-label', name);
+          if (active) btn.setAttribute('aria-current', 'page');
+          btn.addEventListener('click', function () { page = target; render(); });
+          li.appendChild(btn); ul.appendChild(li);
+        };
+        add('‹', page - 1, page === 1, false, 'Page précédente');
+        for (var i = 1; i <= pages; i++) add(String(i), i, false, i === page);
+        add('›', page + 1, page === pages, false, 'Page suivante');
+      };
+      inp.addEventListener('input', function () { page = 1; render(); });
+      if (cat) cat.addEventListener('change', function () {
+        page = 1;
+        try { sessionStorage.setItem(key + '_cat', cat.value); } catch (e) { /* non mémorisé */ }
+        render();
       });
+      render();
     });
 
     // Faire défiler jusqu'au formulaire lors d'une modification

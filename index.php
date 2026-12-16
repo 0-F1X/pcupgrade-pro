@@ -20,6 +20,7 @@ $carouselProducts = db()->query(
      LEFT JOIN categories c ON c.id = p.categorie_id
      WHERE p.visible = 1 ORDER BY p.created_at DESC LIMIT 10'
 )->fetchAll();
+shuffle($carouselProducts); // ordre au hasard à chaque actualisation
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -79,9 +80,9 @@ require __DIR__ . '/includes/header.php';
       </div>
       <a class="pc-link" href="produits.php"><?= t('Tous les produits') ?> <i class="bi bi-arrow-right"></i></a>
     </div>
-    <div class="row g-3 g-lg-4">
+    <div class="row g-3 g-lg-4 justify-content-center">
       <?php foreach ($categories as $i => $category): ?>
-        <div class="col-6 col-lg-3" data-aos="fade-up" data-aos-delay="<?= ($i % 4) * 70 ?>">
+        <div class="col-6 col-lg-4" data-aos="fade-up" data-aos-delay="<?= ($i % 3) * 70 ?>">
           <?php $total = (int)$category['total']; ?>
           <a class="pc-cat<?= $total ? '' : ' is-empty' ?>" href="produits.php?categorie=<?= (int)$category['id'] ?>">
             <span class="pc-ico"><i class="bi <?= e(cat_icon($category['nom'])) ?>"></i></span>

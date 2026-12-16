@@ -195,14 +195,21 @@ require __DIR__ . '/../includes/admin-header.php';
 <section class="adm-card">
   <div class="adm-card-head">
     <h2>Tous les produits <span class="adm-count"><?= count($products) ?></span></h2>
+    <div class="d-flex flex-wrap gap-2 ms-auto">
+    <select class="form-select form-select-sm w-auto" aria-label="Filtrer par catégorie" data-filter-cat="#liste">
+      <option value="">Toutes les catégories</option>
+      <?php foreach ($categories as $c): ?><option value="<?= (int)$c['id'] ?>"><?= e($c['nom']) ?></option><?php endforeach; ?>
+      <option value="0">Sans catégorie</option>
+    </select>
     <div class="adm-search"><i class="bi bi-search"></i><input type="search" class="form-control form-control-sm" placeholder="Rechercher un produit…" aria-label="Rechercher dans la liste" data-filter-table="#liste"></div>
+    </div>
   </div>
   <div class="table-responsive">
-    <table class="table adm-table align-middle mb-0" id="liste">
+    <table class="table adm-table align-middle mb-0" id="liste" data-per-page="10">
       <thead><tr><th style="width:64px"></th><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Visibilité</th><th class="text-end">Actions</th></tr></thead>
       <tbody>
         <?php foreach ($products as $p): ?>
-          <tr>
+          <tr data-categorie="<?= (int)$p['categorie_id'] ?>">
             <td><?php if ($p['image']): ?><img class="adm-thumb" src="../uploads/produits/<?= e($p['image']) ?>" alt=""><?php else: ?><span class="adm-thumb ph"><i class="bi bi-image"></i></span><?php endif; ?></td>
             <td class="fw-semibold"><?= e($p['nom']) ?></td>
             <td><?= e($p['categorie'] ?? '—') ?></td>
@@ -222,6 +229,7 @@ require __DIR__ . '/../includes/admin-header.php';
         <?php if (!$products): ?><tr><td colspan="6"><div class="adm-empty"><i class="bi bi-box-seam"></i><p>Aucun produit pour le moment.</p></div></td></tr><?php endif; ?>
       </tbody>
     </table>
+    <nav class="py-3 d-none" id="liste-pages" aria-label="Pages de la liste"><ul class="pagination pagination-sm justify-content-center flex-wrap mb-0"></ul></nav>
     <div class="adm-empty d-none" id="liste-vide"><i class="bi bi-search"></i><p>Aucun produit ne correspond à votre recherche.</p></div>
   </div>
 </section>
